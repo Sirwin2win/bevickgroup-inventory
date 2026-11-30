@@ -2,6 +2,7 @@
     // import productReducer from "../features/productSlice"
   //  import filterReducer  from '../features/filtersSlice'
    import authReducer  from '../features/auth/authSlice'
+   import BranchReducer  from '../features/branches/branchSlice'
   //  import categoryReducer from '../features/category/categorySlice';
   //  import mailReducer from '../features/mail/mailSlice'
 // import payReducer from '../features/pay/paySlice';
@@ -26,6 +27,7 @@
         reducer: {
         //  pay:payReducer,
          auth: authReducer,
+         branches: BranchReducer,
         // products: productReducer,
         // cart : cartSlice,
         //  // product: detailSlice,
