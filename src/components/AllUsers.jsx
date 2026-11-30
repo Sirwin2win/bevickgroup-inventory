@@ -12,15 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 const AllUsers = () => {
 
-    const {
-        users = [],
-        status,
-        error,
-        roles = [],
-        rolesStatus
-    } = useSelector(state => state.auth);
-    console.log(roles)
-    console.log(users)
+    
 
     const dispatch = useDispatch();
 
@@ -30,19 +22,30 @@ const AllUsers = () => {
     const [updateError, setUpdateError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
-    // Fetch users
-    useEffect(() => {
-        if (status === 'idle') {
-            dispatch(fetchUsers());
-        }
-    }, [status, dispatch]);
+const {
+    users = [],
+    usersStatus,
+    error,
+    roles = [],
+    rolesStatus,
+    token
+} = useSelector(state => state.auth);
+console.log(roles)
+    console.log(users)
 
-    // Fetch roles
-    useEffect(() => {
-        if (rolesStatus === 'idle') {
-            dispatch(fetchRoles());
-        }
-    }, [rolesStatus, dispatch]);
+// Fetch users after authentication
+useEffect(() => {
+    if (token && (usersStatus === 'idle' || usersStatus === 'failed')) {
+        dispatch(fetchUsers());
+    }
+}, [dispatch, token, usersStatus]);
+
+// Fetch roles after authentication
+useEffect(() => {
+    if (token && (rolesStatus === 'idle' || rolesStatus === 'failed')) {
+        dispatch(fetchRoles());
+    }
+}, [dispatch, token, rolesStatus]);
 
     // Update user status
     const handleStatusChange = async (user) => {
@@ -122,16 +125,8 @@ const AllUsers = () => {
     };
 
     // Loading
-    if (
-        (status === 'loading' && users.length === 0) ||
-        (rolesStatus === 'loading' && roles.length === 0)
-    ) {
-        return (
-            <div className="role-loading">
-                <div className="role-spinner"></div>
-                <p>Loading users and roles...</p>
-            </div>
-        );
+    if(status==='loading'){
+        return <p>Loading Users...</p>
     }
 
     // Error

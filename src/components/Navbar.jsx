@@ -21,6 +21,30 @@ const navigation = {
     { title: "Completed", path: "/orders/completed" }
   ],
 
+  inventories: [
+    { title: "All Inventories", path: "/inventories/all" },
+    { title: "Pending", path: "/inventories/pending" },
+    { title: "Completed", path: "/inventories/completed" }
+  ],
+
+  branches: [
+    { title: "All Branches", path: "/branches/all" },
+    { title: "Pending", path: "/branches/pending" },
+    { title: "Completed", path: "/branches/completed" }
+  ],
+
+  categories: [
+    { title: "All Categories", path: "/categories/all" },
+    { title: "Pending", path: "/categories/pending" },
+    { title: "Completed", path: "/categories/completed" }
+  ],
+
+  bookedItems: [
+    { title: "All BookedItems", path: "/bookedItems/all" },
+    { title: "Pending", path: "/bookedItems/pending" },
+    { title: "Completed", path: "/bookedItems/completed" }
+  ],
+
   settings: [
     { title: "General", path: "/settings/general" },
     { title: "Security", path: "/settings/security" },

@@ -19,6 +19,9 @@ import Orders from "../pages/Orders";
 import Settings from "../pages/Settings";
 import Inventory from "../pages/Inventory";
 import AccountPending from "../components/AccountPending";
+import Branches from "../pages/Branches";
+import Categories from "../pages/Categories";
+import BookedItems from "../pages/BookedItems";
 
 function AppRoutes() {
   return (
@@ -60,6 +63,18 @@ function AppRoutes() {
         <Route path="/orders/all" element={<Orders />} />
         <Route path="/orders/pending" element={<Orders />} />
         <Route path="/orders/completed" element={<Orders />} />
+        {/* Branches */}
+        <Route path="/branches/all" element={<Branches />} />
+        <Route path="/branches/pending" element={<Branches />} />
+        <Route path="/branches/completed" element={<Branches />} />
+        {/* Categories */}
+        <Route path="/categories/all" element={<Categories />} />
+        <Route path="/categories/pending" element={<Categories />} />
+        <Route path="/categories/completed" element={<Categories />} />
+        {/* BookedItems */}
+        <Route path="/bookedItems/all" element={<BookedItems />} />
+        <Route path="/bookedItems/pending" element={<BookedItems />} />
+        <Route path="/bookedItems/completed" element={<BookedItems />} />
 
         {/* Inventory */}
         <Route path="/inventory/all" element={<Inventory />} />

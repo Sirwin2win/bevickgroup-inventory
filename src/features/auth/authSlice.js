@@ -337,25 +337,39 @@ const authSlice = createSlice({
 
   initialState: {
     user: getInitialUser(),
+
     token:
-      typeof localStorage !== "undefined"
-        ? localStorage.getItem("token")
-        : null,
+        typeof localStorage !== "undefined"
+            ? localStorage.getItem("token")
+            : null,
+
+    // User records
     users: [],
-    status: "idle",
+    usersStatus: "idle",
+    usersError: null,
+
+    // Authentication
+    loginStatus: "idle",
+    loginError: null,
+    initialized: true,
+
+    // Other existing states
     RegStatus: "idle",
     PermStatus: "idle",
     error: null,
-    initialized: true,
-    permissions:[],
-    rolesPerm:[],
-    roles:[],
-    rolesStatus:'idle',
-    assignStatus: 'idle',
-    rolesPermStatus:'idle',
+    permissions: [],
+    rolesPerm: [],
+    roles: [],
+    rolesStatus: "idle",
+    assignStatus: "idle",
+    rolesPermStatus: "idle",
     assignSuccess: false,
-    updateStatus: 'idle',
-  },
+    updateStatus: "idle",
+
+    // Other operation statuses
+    updateRoleStatus: "idle",
+    deleteStatus: "idle",
+},
 
   reducers: {
     setCredentials: (state, action) => {
@@ -365,223 +379,313 @@ const authSlice = createSlice({
     },
   },
 
-  extraReducers: (builder) => {
+  
+extraReducers: (builder) => {
     builder
 
-      // FETCH USERS
-      .addCase(fetchUsers.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
-      })
-      .addCase(fetchUsers.fulfilled, (state, action) => {
-        state.status = "succeeded";
-        state.users = action.payload || [];
-      })
-      .addCase(fetchUsers.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload;
-      })
-
-      // FETCH PERMISSIONS
-      .addCase(fetchPermissions.pending, (state) => {
-        state.PermStatus = "loading";
-        state.error = null;
-      })
-      .addCase(fetchPermissions.fulfilled, (state, action) => {
-        state.PermStatus = "succeeded";
-        state.permissions = action.payload || [];
-      })
-      .addCase(fetchPermissions.rejected, (state, action) => {
-        state.PermStatus = "failed";
-        state.error = action.payload;
-      })
-
-      // FETCH ROLES PERMISSIONS
-      .addCase(fetchRolePermissions.pending, (state) => {
-        state.rolesPermStatus = "loading";
-        state.error = null;
-      })
-      .addCase(fetchRolePermissions.fulfilled, (state, action) => {
-        state.rolesPermStatus = "succeeded";
-        state.rolesPerm = action.payload || [];
-      })
-      .addCase(fetchRolePermissions.rejected, (state, action) => {
-        state.rolesPermStatus = "failed";
-        state.error = action.payload;
-      })
-
-      // FETCH ROLES 
-      .addCase(fetchRoles.pending, (state) => {
-        state.rolesStatus = "loading";
-        state.error = null;
-      })
-      .addCase(fetchRoles.fulfilled, (state, action) => {
-        state.rolesStatus = "succeeded";
-        state.roles = action.payload || [];
-      })
-      .addCase(fetchRoles.rejected, (state, action) => {
-        state.rolesStatus = "failed";
-        state.error = action.payload;
-      })
-
-      // FETCH ROLES 
-      .addCase(assignRolePermissions.pending, (state) => {
-        state.assignStatus = "loading";
-        state.error = null;
-      })
-      .addCase(assignRolePermissions.fulfilled, (state, action) => {
-        state.assignStatus = "succeeded";
-        state.assignSuccess = action.payload || [];
-      })
-      .addCase(assignRolePermissions.rejected, (state, action) => {
-        state.assignStatus = "failed";
-        state.error = action.payload;
-      })
-
-      // UPDATE ROLE
-      .addCase(updateRole.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
-      })
-      .addCase(updateRole.fulfilled, (state, action) => {
-        state.status = "succeeded";
-
-        const updatedUser = action.payload;
-        const index = state.users.findIndex(
-          (user) => String(user.id) === String(updatedUser.id)
-        );
-
-        if (index !== -1) {
-          state.users[index] = {
-            ...state.users[index],
-            ...updatedUser,
-          };
-        }
-      })
-      .addCase(updateRole.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload;
-      })
-
-      // UPDATE USER STATUS
-      
-.addCase(updateUserStatus.pending, (state) => {
-    state.updateStatus = 'loading';
-    state.error = null;
-})
-
-.addCase(updateUserStatus.fulfilled, (state, action) => {
-    state.updateStatus = 'succeeded';
-
-    const updatedUser = action.payload.user || action.payload;
-
-    const index = state.users.findIndex(
-        user => user.id === updatedUser.id
-    );
-
-    if (index !== -1) {
-        state.users[index] = {
-            ...state.users[index],
-            ...updatedUser
-        };
-    }
-})
-
-.addCase(updateUserStatus.rejected, (state, action) => {
-    state.updateStatus = 'failed';
-    state.error = action.payload || action.error.message;
-})
+        // ==========================================
+        // FETCH USERS
+        // ==========================================
+        .addCase(fetchUsers.pending, (state) => {
+            state.usersStatus = "loading";
+            state.usersError = null;
+        })
+        .addCase(fetchUsers.fulfilled, (state, action) => {
+            state.usersStatus = "succeeded";
+            state.users = action.payload || [];
+            state.usersError = null;
+        })
+        .addCase(fetchUsers.rejected, (state, action) => {
+            state.usersStatus = "failed";
+            state.usersError =
+                action.payload || action.error.message || "Unable to fetch users";
+        })
 
 
-      // REGISTER
-      .addCase(register.pending, (state) => {
-        state.RegStatus = "loading";
-        state.error = null;
-      })
-      .addCase(register.fulfilled, (state) => {
-        state.RegStatus = "succeeded";
-      })
-      .addCase(register.rejected, (state, action) => {
-        state.RegStatus = "failed";
-        state.error =
-          action.payload?.message || "Registration failed";
-      })
+        // ==========================================
+        // FETCH PERMISSIONS
+        // ==========================================
+        .addCase(fetchPermissions.pending, (state) => {
+            state.PermStatus = "loading";
+            state.error = null;
+        })
+        .addCase(fetchPermissions.fulfilled, (state, action) => {
+            state.PermStatus = "succeeded";
+            state.permissions = action.payload || [];
+        })
+        .addCase(fetchPermissions.rejected, (state, action) => {
+            state.PermStatus = "failed";
+            state.error = action.payload || action.error.message;
+        })
 
-      // LOGIN
-      .addCase(login.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
-      })
-      .addCase(login.fulfilled, (state, action) => {
-        state.status = "succeeded";
 
-        const { token, user } = action.payload;
+        // ==========================================
+        // FETCH ROLE PERMISSIONS
+        // ==========================================
+        .addCase(fetchRolePermissions.pending, (state) => {
+            state.rolesPermStatus = "loading";
+            state.error = null;
+        })
+        .addCase(fetchRolePermissions.fulfilled, (state, action) => {
+            state.rolesPermStatus = "succeeded";
+            state.rolesPerm = action.payload || [];
+        })
+        .addCase(fetchRolePermissions.rejected, (state, action) => {
+            state.rolesPermStatus = "failed";
+            state.error = action.payload || action.error.message;
+        })
 
-        state.token = token;
 
-        try {
-          const decoded = jwtDecode(token);
+        // ==========================================
+        // FETCH ROLES
+        // ==========================================
+        .addCase(fetchRoles.pending, (state) => {
+            state.rolesStatus = "loading";
+            state.error = null;
+        })
+        .addCase(fetchRoles.fulfilled, (state, action) => {
+            state.rolesStatus = "succeeded";
+            state.roles = action.payload || [];
+        })
+        .addCase(fetchRoles.rejected, (state, action) => {
+            state.rolesStatus = "failed";
+            state.error = action.payload || action.error.message;
+        })
 
-          state.user = {
-            ...(user || {}),
-            id: user?.id ?? decoded.id,
-            email: user?.email ?? decoded.email,
-            roles:
-              user?.roles ||
-              decoded.roles ||
-              (decoded.role ? [decoded.role] : []),
-            token,
-          };
 
-          state.initialized = true;
-        } catch (err) {
-          console.error("Token decode failed:", err);
-          state.error = "Unable to decode login token";
-        }
-      })
-      .addCase(login.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload?.message || "Login failed";
-      })
+        // ==========================================
+        // ASSIGN PERMISSIONS TO ROLE
+        // ==========================================
+        .addCase(assignRolePermissions.pending, (state) => {
+            state.assignStatus = "loading";
+            state.assignSuccess = false;
+            state.error = null;
+        })
+        .addCase(assignRolePermissions.fulfilled, (state, action) => {
+            state.assignStatus = "succeeded";
+            state.assignSuccess = action.payload ?? true;
+        })
+        .addCase(assignRolePermissions.rejected, (state, action) => {
+            state.assignStatus = "failed";
+            state.assignSuccess = false;
+            state.error = action.payload || action.error.message;
+        })
 
-      // LOGOUT
-      .addCase(logout.fulfilled, (state) => {
-        state.user = null;
-        state.token = null;
-        state.users = [];
-        state.status = "idle";
-        state.error = null;
-      })
 
-      // DELETE USER
-      .addCase(deleteMe.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
-      })
-      .addCase(deleteMe.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        // ==========================================
+        // UPDATE USER ROLE
+        // ==========================================
+        .addCase(updateRole.pending, (state) => {
+            state.updateRoleStatus = "loading";
+            state.error = null;
+        })
+        .addCase(updateRole.fulfilled, (state, action) => {
+            state.updateRoleStatus = "succeeded";
 
-        state.users = state.users.filter(
-          (user) => String(user.id) !== String(action.payload)
-        );
+            const updatedUser = action.payload?.user || action.payload;
 
-        if (
-          state.user &&
-          String(state.user.id) === String(action.payload)
-        ) {
-          state.user = null;
-          state.token = null;
-          localStorage.removeItem("token");
-        }
-      })
-      .addCase(deleteMe.rejected, (state, action) => {
-        state.status = "failed";
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          "Something went wrong";
-      });
-  },
+            if (updatedUser?.id != null) {
+                const index = state.users.findIndex(
+                    user => String(user.id) === String(updatedUser.id)
+                );
+
+                if (index !== -1) {
+                    state.users[index] = {
+                        ...state.users[index],
+                        ...updatedUser,
+                    };
+                }
+            }
+        })
+        .addCase(updateRole.rejected, (state, action) => {
+            state.updateRoleStatus = "failed";
+            state.error = action.payload || action.error.message;
+        })
+
+
+        // ==========================================
+        // UPDATE USER ACCOUNT STATUS
+        // ==========================================
+        .addCase(updateUserStatus.pending, (state) => {
+            state.updateStatus = "loading";
+            state.error = null;
+        })
+        .addCase(updateUserStatus.fulfilled, (state, action) => {
+            state.updateStatus = "succeeded";
+
+            const updatedUser = action.payload?.user || action.payload;
+
+            if (updatedUser?.id != null) {
+                const index = state.users.findIndex(
+                    user => String(user.id) === String(updatedUser.id)
+                );
+
+                if (index !== -1) {
+                    state.users[index] = {
+                        ...state.users[index],
+                        ...updatedUser,
+                    };
+                }
+            }
+        })
+        .addCase(updateUserStatus.rejected, (state, action) => {
+            state.updateStatus = "failed";
+            state.error = action.payload || action.error.message;
+        })
+
+
+        // ==========================================
+        // REGISTER
+        // ==========================================
+        .addCase(register.pending, (state) => {
+            state.RegStatus = "loading";
+            state.error = null;
+        })
+        .addCase(register.fulfilled, (state) => {
+            state.RegStatus = "succeeded";
+        })
+        .addCase(register.rejected, (state, action) => {
+            state.RegStatus = "failed";
+            state.error =
+                action.payload?.message ||
+                action.payload ||
+                action.error.message ||
+                "Registration failed";
+        })
+
+
+        // ==========================================
+        // LOGIN
+        // ==========================================
+        .addCase(login.pending, (state) => {
+            state.loginStatus = "loading";
+            state.loginError = null;
+        })
+        .addCase(login.fulfilled, (state, action) => {
+            const { token, user } = action.payload;
+
+            state.token = token;
+
+            try {
+                const decoded = jwtDecode(token);
+
+                state.user = {
+                    ...(user || {}),
+                    id: user?.id ?? decoded.id,
+                    email: user?.email ?? decoded.email,
+                    roles:
+                        user?.roles ||
+                        decoded.roles ||
+                        (decoded.role ? [decoded.role] : []),
+                    token,
+                };
+
+                state.loginStatus = "succeeded";
+                state.loginError = null;
+                state.initialized = true;
+
+                // Reset previous session data
+                state.users = [];
+                state.usersStatus = "idle";
+                state.usersError = null;
+
+                state.roles = [];
+                state.rolesStatus = "idle";
+
+                state.permissions = [];
+                state.PermStatus = "idle";
+
+                state.rolesPerm = [];
+                state.rolesPermStatus = "idle";
+
+            } catch (err) {
+                console.error("Token decode failed:", err);
+
+                state.loginStatus = "failed";
+                state.loginError = "Unable to decode login token";
+                state.user = null;
+                state.token = null;
+            }
+        })
+        .addCase(login.rejected, (state, action) => {
+            state.loginStatus = "failed";
+            state.loginError =
+                action.payload?.message ||
+                action.payload ||
+                action.error.message ||
+                "Login failed";
+        })
+
+
+        // ==========================================
+        // LOGOUT
+        // ==========================================
+        .addCase(logout.fulfilled, (state) => {
+            state.user = null;
+            state.token = null;
+
+            state.users = [];
+            state.usersStatus = "idle";
+            state.usersError = null;
+
+            state.roles = [];
+            state.rolesStatus = "idle";
+
+            state.permissions = [];
+            state.PermStatus = "idle";
+
+            state.rolesPerm = [];
+            state.rolesPermStatus = "idle";
+
+            state.loginStatus = "idle";
+            state.loginError = null;
+
+            state.RegStatus = "idle";
+            state.assignStatus = "idle";
+            state.assignSuccess = false;
+            state.updateStatus = "idle";
+            state.updateRoleStatus = "idle";
+            state.deleteStatus = "idle";
+
+            state.error = null;
+        })
+
+
+        // ==========================================
+        // DELETE USER ACCOUNT
+        // ==========================================
+        .addCase(deleteMe.pending, (state) => {
+            state.deleteStatus = "loading";
+            state.error = null;
+        })
+        .addCase(deleteMe.fulfilled, (state, action) => {
+            state.deleteStatus = "succeeded";
+
+            state.users = state.users.filter(
+                user => String(user.id) !== String(action.payload)
+            );
+
+            if (
+                state.user &&
+                String(state.user.id) === String(action.payload)
+            ) {
+                state.user = null;
+                state.token = null;
+
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+            }
+        })
+        .addCase(deleteMe.rejected, (state, action) => {
+            state.deleteStatus = "failed";
+            state.error =
+                action.payload?.message ||
+                action.payload ||
+                action.error.message ||
+                "Unable to delete user";
+        });
+},
+
 });
 
 export const { setCredentials } = authSlice.actions;
