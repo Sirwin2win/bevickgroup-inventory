@@ -65,8 +65,8 @@ function AppRoutes() {
         <Route path="/orders/completed" element={<Orders />} />
         {/* Branches */}
         <Route path="/branches/all" element={<Branches />} />
-        <Route path="/branches/pending" element={<Branches />} />
-        <Route path="/branches/completed" element={<Branches />} />
+        <Route path="/branches/active" element={<Branches />} />
+        <Route path="/branches/add" element={<Branches />} />
         {/* Categories */}
         <Route path="/categories/all" element={<Categories />} />
         <Route path="/categories/pending" element={<Categories />} />

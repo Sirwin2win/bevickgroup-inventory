@@ -14,7 +14,11 @@ import Navbar from "../components/Navbar";
 const pageTitles = {
   dashboard: "Dashboard",
   users: "Users",
+  inventory: "Inventory",
   orders: "Orders",
+  branches: "Branches",
+  categories: "Categories",
+  bookedItems: "BookedItems",
   settings: "Settings"
 };
 
