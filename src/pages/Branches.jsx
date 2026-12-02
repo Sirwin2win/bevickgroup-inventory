@@ -3,52 +3,59 @@ import { useLocation } from "react-router-dom";
 import BranchForm from "../forms/BranchForm";
 import BranchTable from "../components/BranchTable";
 
+const TITLES = {
+  all: "All Branches",
+  active: "Update Branch",
+  add: "Add a Branch",
+};
+
+const TAB_DESCRIPTIONS = {
+  all: "Find all branches.",
+  active: "Select a branch and update its details.",
+  add: "Enter branch details to create a new branch.",
+};
+
 const Branches = () => {
-    const location = useLocation();
-  const currentTab = location.pathname.split("/").pop();
+  const { pathname } = useLocation();
+  const segments = pathname.split("/").filter(Boolean);
+  const currentTab = segments[segments.length - 1] || "all";
 
-  const titles = {
-    all: "All Branches",
-    active: "Update Branch",
-    add: "Update a Branch"
-  };
+  const heading = TITLES[currentTab] ?? "Branches";
+  const description = TAB_DESCRIPTIONS[currentTab];
+
   return (
-    <div className="panel page-panel">
-          <div className="page-heading">
-            <div>
-              <h2>{titles[currentTab]}</h2>
-              {/* <p>Manage your application users.</p> */}
-            </div>
-    {/* 
-            {currentTab !== "add" && (
-              <button className="primary-btn">
-                <Plus size={17} /> Add User
-              </button>
-            )} */}
-          </div>
-    
-          {currentTab === "add" &&
-          <div>
-            <p className="font-bold">Select roles and the tick the desired permissions</p>
-            <BranchForm />
-          </div>
-          }
-    
-          {currentTab === "active" &&
-          <div>
-            <p className="font-bold text-center">Select the user and the appropriate Role and submit</p>
-           
-          </div>
-          }
-    
-          {currentTab === "all" &&
-          <div>
-            <h3 className="text-center">Find all Branches</h3>
-            <BranchTable />
-          </div>
-          }
+    <section className="panel page-panel">
+      <header className="page-heading">
+        <div>
+          <h2>{heading}</h2>
+          {description && <p>{description}</p>}
         </div>
-  )
-}
+      </header>
 
-export default Branches
+      {/* {currentTab === "add" && (
+        <div>
+          <p className="font-bold">Fill in the details to add a new branch</p>
+          <BranchForm />
+        </div>
+      )} */}
+
+      {currentTab === "active" && (
+        <div>
+          <p className="font-bold text-center">
+            Select a branch to update its status or details
+          </p>
+          <BranchForm />
+        </div>
+      )}
+
+      {currentTab === "all" && (
+        <div>
+          <h3 className="text-center">Find all Branches</h3>
+          <BranchTable />
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default Branches;

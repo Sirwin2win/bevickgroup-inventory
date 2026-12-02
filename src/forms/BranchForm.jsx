@@ -12,7 +12,7 @@ const BranchForm = () => {
   });
   const { name } = formData;
 
-  const { categories } = useSelector((state) => state.categories);
+  // const { categories } = useSelector((state) => state.categories);
   const onChange = (e) => {
     setFormData((prevState) => ({
       ...prevState,
@@ -46,7 +46,7 @@ const BranchForm = () => {
           </div>
            {/* Form  */}
           <form className="space-y-6">
-             {categories.error && <p style={{ color: 'red' }}>{categories.error}</p>}
+             {/* {categories.error && <p style={{ color: 'red' }}>{categories.error}</p>} */}
             <div>
               <label className="block text-sm font-medium text-gray-700" htmlFor="category">Product Category</label>
               <input
@@ -61,10 +61,11 @@ const BranchForm = () => {
             <button
               type="submit"
               onClick={handleSubmit}
-              disabled={categories.status === 'loading'}
+              // disabled={categories.status === 'loading'}
               className="w-full flex justify-center py-2 px-4 sm:py-3 border border-transparent rounded-lg shadow-sm text-sm sm:text-base font-medium text-white bg-blue-700 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              <span> {categories.status === 'loading' ? 'Creating...' : 'Create Category'}</span>
+              {/* <span> {categories.status === 'loading' ? 'Creating...' : 'Create Category'}</span> */}
+              Create Branch
             </button>
           </form>
 

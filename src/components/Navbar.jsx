@@ -29,8 +29,8 @@ const navigation = {
 
   branches: [
     { title: "All Branches", path: "/branches/all" },
-    { title: "Pending", path: "/branches/pending" },
-    { title: "Completed", path: "/branches/completed" }
+    { title: "Pending", path: "/branches/active" },
+    // { title: "Completed", path: "/branches/add" }
   ],
 
   categories: [
