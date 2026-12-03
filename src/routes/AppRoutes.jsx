@@ -22,6 +22,7 @@ import AccountPending from "../components/AccountPending";
 import Branches from "../pages/Branches";
 import Categories from "../pages/Categories";
 import BookedItems from "../pages/BookedItems";
+import EditBranchForm from "../forms/EditBranchForm";
 
 function AppRoutes() {
   return (
@@ -67,6 +68,7 @@ function AppRoutes() {
         <Route path="/branches/all" element={<Branches />} />
         <Route path="/branches/active" element={<Branches />} />
         <Route path="/branches/add" element={<Branches />} />
+        <Route path="/branches/edit/:id" element={<EditBranchForm />} />
         {/* Categories */}
         <Route path="/categories/all" element={<Categories />} />
         <Route path="/categories/pending" element={<Categories />} />

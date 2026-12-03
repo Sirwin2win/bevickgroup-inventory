@@ -74,6 +74,8 @@ const branchSlice = createSlice({
     branches: [],
     currentBranch: null,  // for editing / viewing one
     branchStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+    addBranchStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+    updBranchStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null,
   },
   reducers: {
@@ -91,7 +93,7 @@ const branchSlice = createSlice({
       })
       .addCase(fetchBranches.fulfilled, (state, action) => {
         state.branchStatus = 'succeeded';
-        state.categories = action.payload;
+        state.branches = action.payload;
       })
       .addCase(fetchBranches.rejected, (state, action) => {
         state.branchStatus = 'failed';
@@ -114,25 +116,25 @@ const branchSlice = createSlice({
 
       // add branches
       .addCase(createBranch.pending, (state) => {
-        state.branchStatus = 'loading';
+        state.addBranchStatus = 'loading';
         state.error = null;
       })
       .addCase(createBranch.fulfilled, (state, action) => {
-        state.branchStatus = 'succeeded';
-        state.categories.push(action.payload);
+        state.addBranchStatus = 'succeeded';
+        state.branches.push(action.payload);
       })
       .addCase(createBranch.rejected, (state, action) => {
-        state.branchStatus = 'failed';
+        state.addBranchStatus = 'failed';
         state.error = action.payload;
       })
 
       // update Category
       .addCase(updateBranch.pending, (state) => {
-        state.branchStatus = 'loading';
+        state.updBranchStatus = 'loading';
         state.error = null;
       })
       .addCase(updateBranch.fulfilled, (state, action) => {
-        state.branchStatus = 'succeeded';
+        state.updBranchStatus = 'succeeded';
         const updated = action.payload;
         const index = state.branches.findIndex(p => p.id === updated.id);
         if (index !== -1) {
@@ -144,7 +146,7 @@ const branchSlice = createSlice({
         }
       })
       .addCase(updateBranch.rejected, (state, action) => {
-        state.branchStatus = 'failed';
+        state.updBranchStatus = 'failed';
         state.error = action.payload;
       })
 

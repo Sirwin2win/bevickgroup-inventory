@@ -2,17 +2,20 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import BranchForm from "../forms/BranchForm";
 import BranchTable from "../components/BranchTable";
+import EditBranchForm from "../forms/EditBranchForm";
 
 const TITLES = {
   all: "All Branches",
   active: "Update Branch",
   add: "Add a Branch",
+  // edit: "Edit a Branch",
 };
 
 const TAB_DESCRIPTIONS = {
   all: "Find all branches.",
   active: "Select a branch and update its details.",
   add: "Enter branch details to create a new branch.",
+  // edit: "Edit a Branch",
 };
 
 const Branches = () => {
@@ -54,6 +57,13 @@ const Branches = () => {
           <BranchTable />
         </div>
       )}
+
+      {/* {currentTab === "edit" && (
+        <div>
+          <h3 className="text-center">Find all Branches</h3>
+          <EditBranchForm />
+        </div>
+      )} */}
     </section>
   );
 };

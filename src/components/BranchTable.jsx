@@ -1,9 +1,144 @@
-import React from 'react'
+
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  deleteBranch,
+  fetchBranches,
+} from '../features/branches/branchSlice';
+import { Pencil, Trash } from 'lucide-react';
+import EditBranchForm from '../forms/EditBranchForm';
+
 
 const BranchTable = () => {
-  return (
-    <div>BranchTable</div>
-  )
-}
+  const dispatch = useDispatch();
 
-export default BranchTable
+  const {
+    branches = [],
+    branchStatus,
+    error,
+  } = useSelector(state => state.branches);
+
+  // Modal states
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedBranchId, setSelectedBranchId] = useState(null);
+
+  useEffect(() => {
+    if (branchStatus === 'idle') {
+      dispatch(fetchBranches());
+    }
+  }, [dispatch, branchStatus]);
+
+  // Open edit modal
+  const handleEdit = (id) => {
+    setSelectedBranchId(id);
+    setShowEditModal(true);
+  };
+
+  // Close edit modal
+  const handleCloseModal = () => {
+    setShowEditModal(false);
+    setSelectedBranchId(null);
+  };
+
+  // Delete branch
+  const handleDelete = (id) => {
+    if (window.confirm('Are you sure you want to delete this branch?')) {
+      dispatch(deleteBranch(id));
+    }
+  };
+
+  if (branchStatus === 'loading') {
+    return <p>Loading Branches...</p>;
+  }
+
+  if (branchStatus === 'failed') {
+    return <p>Error: {error}</p>;
+  }
+
+  return (
+    <div className="responsive-table-container">
+
+      <div className="table-heading">
+        <div>
+          <h2>Branch Management</h2>
+          <p>Manage branches.</p>
+        </div>
+
+        <span className="table-count">
+          {branches.length} Branches
+        </span>
+      </div>
+
+      <div className="responsive-table-wrapper">
+        <table className="responsive-table">
+
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {branches.length > 0 ? (
+              branches.map((branch, index) => (
+                <tr key={branch.id}>
+                  <td>{index + 1}</td>
+
+                  <td>
+                    <div className="table-user">
+                      <div className="user-avatar">
+                        {branch.name?.charAt(0).toUpperCase()}
+                      </div>
+                      <span>{branch.name}</span>
+                    </div>
+                  </td>
+
+                  <td>{branch.description}</td>
+
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(branch.id)}
+                    >
+                      <Pencil className="inline-block size-5 text-orange-300" />
+                    </button>
+
+                    |
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(branch.id)}
+                    >
+                      <Trash className="inline-block size-5 text-red-500" />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4" className="empty-table">
+                  No branches found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+
+        </table>
+      </div>
+
+      {/* EDIT BRANCH MODAL */}
+      {showEditModal && (
+        <EditBranchForm
+          id={selectedBranchId}
+          onClose={handleCloseModal}
+        />
+      )}
+
+    </div>
+  );
+};
+
+export default BranchTable;
