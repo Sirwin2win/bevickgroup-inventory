@@ -2,7 +2,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import BranchForm from "../forms/BranchForm";
 import BranchTable from "../components/BranchTable";
-import EditBranchForm from "../forms/EditBranchForm";
+// import EditBranchForm from "../forms/EditBranchForm";
 
 const TITLES = {
   all: "All Branches",

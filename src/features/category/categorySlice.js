@@ -33,11 +33,13 @@ export const addCategory = createAsyncThunk(
   'categories/addCatgeory',
   async (category, thunkAPI) => {
     try {
-      const response = await categoryAPI.createCategoryAPI(category);
+      const token = localStorage.getItem("token");
+      const response = await categoryAPI.createCategoryAPI(category,token);
       return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
+
   }
 );
 
@@ -45,14 +47,22 @@ export const updateCategory = createAsyncThunk(
   'categories/updateCategory',
   async ({ id, updatedFields }, thunkAPI) => {
     try {
-      const response = await categoryAPI.updateCategoryAPI(id, updatedFields);
-      return response.data;
+                  const token = localStorage.getItem('token');
+            const response = await axios.put(
+                `${API_URL}/${id}`,
+                { updatedFields },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+            return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
   }
 );
-
 export const deleteCategory = createAsyncThunk(
   'categories/deleteCategory',
   async (id, thunkAPI) => {
@@ -64,14 +74,13 @@ export const deleteCategory = createAsyncThunk(
     }
   }
 );
-
 // Slice
-
 const categorySlice = createSlice({
   name: 'categories',
   initialState: {
     categories: [],
     currentCategory: null,  // for editing / viewing one
+    addStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null,
   },
@@ -113,15 +122,15 @@ const categorySlice = createSlice({
 
       // add product
       .addCase(addCategory.pending, (state) => {
-        state.status = 'loading';
+        state.addStatus = 'loading';
         state.error = null;
       })
       .addCase(addCategory.fulfilled, (state, action) => {
-        state.status = 'succeeded';
+        state.addStatus = 'succeeded';
         state.categories.push(action.payload);
       })
       .addCase(addCategory.rejected, (state, action) => {
-        state.status = 'failed';
+        state.addStatus = 'failed';
         state.error = action.payload;
       })
 

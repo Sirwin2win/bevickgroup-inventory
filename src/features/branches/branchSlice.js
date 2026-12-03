@@ -46,8 +46,19 @@ export const updateBranch = createAsyncThunk(
   'branches/updateBranch',
   async ({ id, updatedFields }, thunkAPI) => {
     try {
-      const response = await branchAPI.updateBranchAPI(id, updatedFields);
-      return response.data;
+
+                  const token = localStorage.getItem('token');
+            const response = await axios.put(
+                `${API_URL}/${id}`,
+                { updatedFields },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+            return response.data;
+      
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
@@ -101,18 +112,21 @@ const branchSlice = createSlice({
       })
 
       // fetch one product
-      .addCase(fetchBranchById.pending, (state) => {
-        state.branchStatus = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchBranchById.fulfilled, (state, action) => {
-        state.branchStatus = 'succeeded';
-        state.currentCategory = action.payload;
-      })
-      .addCase(fetchBranchById.rejected, (state, action) => {
-        state.branchStatus = 'failed';
-        state.error = action.payload;
-      })
+      
+.addCase(fetchBranchById.pending, (state) => {
+  state.fetchBranchStatus = "loading";
+})
+
+.addCase(fetchBranchById.fulfilled, (state, action) => {
+  state.fetchBranchStatus = "succeeded";
+  state.currentBranch = action.payload;
+})
+
+.addCase(fetchBranchById.rejected, (state, action) => {
+  state.fetchBranchStatus = "failed";
+  state.error = action.payload || action.error.message;
+})
+
 
       // add branches
       .addCase(createBranch.pending, (state) => {
