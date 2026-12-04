@@ -2,7 +2,7 @@
 
 import axios from "axios";
 
-const API_BASE = "https://api2.buywaterh2o.com/api/inCategory";
+const API_BASE = "https://api2.buywaterh2o.com/api/inCategories";
 
 export const fetchCategoriesAPI = () => axios.get(API_BASE);
 export const fetchCategoryByIdAPI = (id) => axios.get(`${API_BASE}/${id}`);

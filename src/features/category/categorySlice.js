@@ -82,6 +82,7 @@ const categorySlice = createSlice({
     currentCategory: null,  // for editing / viewing one
     addStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+    getStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null,
   },
   reducers: {
@@ -94,15 +95,15 @@ const categorySlice = createSlice({
     builder
       // fetch all products
       .addCase(fetchCategories.pending, (state) => {
-        state.status = 'loading';
+        state.getStatus = 'loading';
         state.error = null;
       })
       .addCase(fetchCategories.fulfilled, (state, action) => {
-        state.status = 'succeeded';
+        state.getStatus = 'succeeded';
         state.categories = action.payload;
       })
       .addCase(fetchCategories.rejected, (state, action) => {
-        state.status = 'failed';
+        state.getStatus = 'failed';
         state.error = action.payload;
       })
 

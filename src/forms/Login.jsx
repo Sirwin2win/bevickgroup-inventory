@@ -11,7 +11,7 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { user, status, error } = useSelector(
+  const { user, loginStatus, loginError } = useSelector(
     (state) => state.auth
   );
 
@@ -124,23 +124,18 @@ const handleSubmit = async (e) => {
           {errorMessage && (
             <p className="auth-error text-red-500">{errorMessage}</p>
           )}
-
-          <button type="submit" disabled={status === "loading"}>
-            {status === "loading" ? "Logging in..." : "Login"}
+          <button type="submit" disabled={loginStatus === "loading"}>
+            {loginStatus === "loading" ? "Logging in..." : "Login"}
           </button>
-
         </form>
-
         <p className="auth-register">
           Don't have an account?{" "}
           <Link to="/register">
             Register
           </Link>
         </p>
-
       </div>
     </div>
   );
 };
-
 export default Login;

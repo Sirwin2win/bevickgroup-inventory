@@ -35,7 +35,7 @@ const navigation = {
 
   categories: [
     { title: "All Categories", path: "/categories/all" },
-    { title: "Pending", path: "/categories/pending" },
+    { title: "Create New", path: "/categories/pending" },
     { title: "Completed", path: "/categories/completed" }
   ],
 

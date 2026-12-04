@@ -6,6 +6,7 @@ import "./style.css";
 import { addCategory } from "../features/category/categorySlice";
 
 
+
 const CategoryForm = () => {
   const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -46,33 +47,33 @@ const CategoryForm = () => {
             className="auth-logo"
           />
           <p className="auth-subtitle">
-            Create Branch
+            Create Category
           </p>
           <form onSubmit={handleSubmit} className="auth-form">
             <div>
-              <label>Branch Name</label>
+              <label>Category Name</label>
               <input
                 type="name"
                 name="name"
                 value={formData.name}
                 onChange={onChange}
-                placeholder="Enter name address"
+                placeholder="Enter category name"
                 required
               />
             </div>
   <div>
-              <label>Branch Description</label>
+              <label>Category Description</label>
               <input
                 type="description"
                 name="description"
                 value={formData.description}
                 onChange={onChange}
-                placeholder="Enter description address"
+                placeholder="Enter description"
                 required
               />
             </div>
             <button type="submit" >
-              {addBranchStatus==='loading'?'Creating...':'Create'}
+              {addStatus==='loading'?'Creating...':'Create'}
             </button>
           </form>
         </div>
