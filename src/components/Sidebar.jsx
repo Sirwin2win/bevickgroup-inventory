@@ -11,7 +11,9 @@ import {
   ChartColumn,
   LogOut,
   Warehouse,
-  ShoppingBasket
+  ShoppingBasket,
+  Store ,
+  Package
 } from "lucide-react";
 
 const menuItems = [
@@ -21,6 +23,7 @@ const menuItems = [
   { title: "Orders", path: "/orders/all", icon: ShoppingBag },
   { title: "Branches", path: "/branches/all", icon: GitBranch },
   { title: "Categories", path: "/categories/all", icon: ChartColumn },
+  { title: "Products", path: "/products/all", icon: Package  },
   { title: "BookedItems", path: "/bookedItems/all", icon: ShoppingBasket },
   { title: "Settings", path: "/settings/general", icon: Settings }
 ];

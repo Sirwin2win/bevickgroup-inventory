@@ -64,8 +64,8 @@ const handleSubmit = async (e) => {
   // Safely extract error message
   const errorMessage =
     typeof error === "string"
-      ? error
-      : error?.message || "";
+      ? loginError
+      : loginError?.message || "";
 
   return (
     <div className="auth-container">

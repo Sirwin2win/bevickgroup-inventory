@@ -11,7 +11,7 @@ const navigation = {
 
   users: [
     { title: "All Users", path: "/users/all" },
-    { title: "User Roles", path: "/users/active" },
+    // { title: "User Roles", path: "/users/active" },
     { title: "Assign Permissions", path: "/users/add" }
   ],
 
@@ -36,7 +36,13 @@ const navigation = {
   categories: [
     { title: "All Categories", path: "/categories/all" },
     { title: "Create New", path: "/categories/pending" },
-    { title: "Completed", path: "/categories/completed" }
+    // { title: "Completed", path: "/categories/completed" }
+  ],
+
+  products: [
+    { title: "All Products", path: "/products/all" },
+    { title: "Create New", path: "/products/pending" },
+    // { title: "Completed", path: "/categories/completed" }
   ],
 
   bookedItems: [
