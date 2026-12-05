@@ -1,5 +1,5 @@
    import { configureStore } from '@reduxjs/toolkit';
-    // import productReducer from "../features/productSlice"
+    import productReducer from "../features/products/productSlice"
   //  import filterReducer  from '../features/filtersSlice'
    import authReducer  from '../features/auth/authSlice'
    import BranchReducer  from '../features/branches/branchSlice'
@@ -28,7 +28,7 @@
         //  pay:payReducer,
          auth: authReducer,
          branches: BranchReducer,
-        // products: productReducer,
+        products: productReducer,
         // cart : cartSlice,
         //  // product: detailSlice,
         //  filter: filterReducer,

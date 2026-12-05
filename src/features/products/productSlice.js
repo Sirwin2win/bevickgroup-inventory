@@ -9,8 +9,9 @@ export const fetchProducts = createAsyncThunk(
   "products/fetchProducts",
   async (_, thunkAPI) => {
     try {
-      const response = await productAPI.fetchProductsAPI();
-      return response.data; // assuming your API returns array of products
+      const token = localStorage.getItem("token");
+      const response = await productAPI.fetchProductsAPI(token);
+      return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
@@ -21,43 +22,47 @@ export const fetchProduct = createAsyncThunk(
   "products/fetchProduct",
   async (id, thunkAPI) => {
     try {
-      const response = await productAPI.fetchProductByIdAPI(id);
+      const token = localStorage.getItem("token");
+      const response = await productAPI.fetchProductByIdAPI(id, token);
       return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
   },
 );
-
+// Create Products
 export const addProduct = createAsyncThunk(
   "products/addProduct",
   async (product, thunkAPI) => {
     try {
-      const response = await productAPI.createProductAPI(product);
+      const token = localStorage.getItem("token");
+      const response = await productAPI.createProductAPI(product, token);
       return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
   },
 );
-
+// Update Products (PATCH)
 export const updateProduct = createAsyncThunk(
   "products/updateProduct",
   async ({ id, updatedFields }, thunkAPI) => {
     try {
-      const response = await productAPI.updateProductAPI(id, updatedFields);
+      const token = localStorage.getItem("token");
+      const response = await productAPI.patchProductAPI(id, updatedFields, token);
       return response.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
   },
 );
-
+// Delete Products
 export const deleteProduct = createAsyncThunk(
   "products/deleteProduct",
   async (id, thunkAPI) => {
     try {
-      await productAPI.deleteProductAPI(id);
+      const token = localStorage.getItem("token");
+      await productAPI.deleteProductAPI(id, token);
       return id;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
@@ -72,7 +77,11 @@ const productSlice = createSlice({
   initialState: {
     products: [],
     currentProduct: null, // for editing / viewing one
+    addProdStatus: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
+    updateProdStatus: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
+    getProdStatus: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
     status: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
+    deleteProdStatus: "idle", // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null,
   },
   reducers: {
@@ -85,15 +94,15 @@ const productSlice = createSlice({
     builder
       // fetch all products
       .addCase(fetchProducts.pending, (state) => {
-        state.status = "loading";
+        state.getProdStatus = "loading";
         state.error = null;
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.getProdStatus = "succeeded";
         state.products = action.payload;
       })
       .addCase(fetchProducts.rejected, (state, action) => {
-        state.status = "failed";
+        state.getProdStatus = "failed";
         state.error = action.payload;
       })
 
@@ -113,25 +122,25 @@ const productSlice = createSlice({
 
       // add product
       .addCase(addProduct.pending, (state) => {
-        state.status = "loading";
+        state.addProdStatus = "loading";
         state.error = null;
       })
       .addCase(addProduct.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.addProdStatus = "succeeded";
         state.products.push(action.payload);
       })
       .addCase(addProduct.rejected, (state, action) => {
-        state.status = "failed";
+        state.addProdStatus = "failed";
         state.error = action.payload;
       })
 
       // update product
       .addCase(updateProduct.pending, (state) => {
-        state.status = "loading";
+        state.updProdStatus = "loading";
         state.error = null;
       })
       .addCase(updateProduct.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.updateProdStatus = "succeeded";
         const updated = action.payload;
         const index = state.products.findIndex((p) => p.id === updated.id);
         if (index !== -1) {
@@ -143,17 +152,17 @@ const productSlice = createSlice({
         }
       })
       .addCase(updateProduct.rejected, (state, action) => {
-        state.status = "failed";
+        state.updateProdStatus = "failed";
         state.error = action.payload;
       })
 
       // delete product
       .addCase(deleteProduct.pending, (state) => {
-        state.status = "loading";
+        state.deleteProdStatus = "loading";
         state.error = null;
       })
       .addCase(deleteProduct.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.deleteProdStatus = "succeeded";
         const id = action.payload;
         state.products = state.products.filter((p) => p.id !== id);
         // clear currentProduct if it was deleted
@@ -162,7 +171,7 @@ const productSlice = createSlice({
         }
       })
       .addCase(deleteProduct.rejected, (state, action) => {
-        state.status = "failed";
+        state.deleteProdStatus = "failed";
         state.error = action.payload;
       });
   },

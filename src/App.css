@@ -1775,3 +1775,90 @@ tbody tr:hover {
   color: #1e293b !important;
   visibility: visible !important;
 }
+
+
+
+/* =========================================
+   PRODUCT FORM - INPUT, SELECT & TEXTAREA
+========================================= */
+
+.auth-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+}
+
+.auth-form label {
+  display: block;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Input, Select and Textarea */
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+  display: block;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+/* Input */
+.auth-form input {
+  height: 48px;
+}
+
+/* Select */
+.auth-form select {
+  height: 48px;
+  cursor: pointer;
+  appearance: auto;
+}
+
+/* Textarea */
+.auth-form textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Focus */
+.auth-form input:focus,
+.auth-form select:focus,
+.auth-form textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Placeholder */
+.auth-form input::placeholder,
+.auth-form textarea::placeholder {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Select option */
+.auth-form select option {
+  padding: 10px;
+  color: #334155;
+  background: #ffffff;
+}
+
+/* Disabled button */
+.auth-form button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
