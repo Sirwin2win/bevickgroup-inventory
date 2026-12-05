@@ -11,7 +11,7 @@ export const fetchProducts = createAsyncThunk(
     try {
       const token = localStorage.getItem("token");
       const response = await productAPI.fetchProductsAPI(token);
-      return response.data;
+      return response.data.data;
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || err.message);
     }
@@ -136,7 +136,7 @@ const productSlice = createSlice({
 
       // update product
       .addCase(updateProduct.pending, (state) => {
-        state.updProdStatus = "loading";
+        state.updateProdStatus = "loading";
         state.error = null;
       })
       .addCase(updateProduct.fulfilled, (state, action) => {

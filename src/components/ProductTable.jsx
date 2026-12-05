@@ -20,6 +20,7 @@ const ProductTable = () => {
     deleteProdStatus,
     error,
   } = useSelector((state) => state.products);
+  console.log(products)
 
   // Modal states
   const [showEditModal, setShowEditModal] = useState(false);
