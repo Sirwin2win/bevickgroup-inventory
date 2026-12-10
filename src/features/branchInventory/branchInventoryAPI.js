@@ -1,7 +1,7 @@
 
 import axios from "axios";
 
-const API_BASE = "https://api2.buywaterh2o.com/api/inventory";
+const API_BASE = "https://api2.buywaterh2o.com/api/branch-inventory";
 
 const authHeaders = (token) => ({
     Authorization: `Bearer ${token}`,

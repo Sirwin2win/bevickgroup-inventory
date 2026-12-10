@@ -163,7 +163,7 @@ export const updateProductAndStock = createAsyncThunk(
 );
 // Slice
 const branchInventorySlice = createSlice({
-    name: "branchInventory",
+    name: "inventory",
 
     initialState: {
         inventory: [],

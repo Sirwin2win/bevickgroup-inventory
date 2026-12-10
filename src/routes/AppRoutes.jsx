@@ -46,10 +46,10 @@ function AppRoutes() {
           element={<Dashboard />}
         />
 
-        <Route
+        {/* <Route
           path="/dashboard/inventory"
           element={<Inventory />}
-        />
+        /> */}
 
         <Route
           path="/dashboard/reports"
@@ -84,9 +84,9 @@ function AppRoutes() {
         <Route path="/bookedItems/completed" element={<BookedItems />} />
 
         {/* Inventory */}
-        <Route path="/inventory/all" element={<Inventory />} />
-        <Route path="/inventory/pending" element={<Inventory />} />
-        <Route path="/inventory/completed" element={<Inventory />} />
+        <Route path="/inventories/all" element={<Inventory />} />
+        <Route path="/inventories/pending" element={<Inventory />} />
+        <Route path="/inventories/completed" element={<Inventory />} />
 
         {/* Settings */}
         <Route path="/settings/general" element={<Settings />} />
@@ -104,21 +104,17 @@ function AppRoutes() {
   <Route path="/login" element={<Login />} />
 
   <Route path="/register" element={<Register />} />
-
   {/* Account Pending */}
   <Route
     path="/account-pending"
     element={<AccountPending />}
   />
-
   {/* Unknown Routes */}
   <Route
     path="*"
     element={<Navigate to="/login" replace />}
   />
-
     </Routes>
   );
 }
-
 export default AppRoutes;

@@ -19,7 +19,7 @@ import {
 const menuItems = [
   { title: "Dashboard", path: "/dashboard/overview", icon: LayoutDashboard },
   { title: "Users", path: "/users/all", icon: Users },
-  { title: "Inventory", path: "/inventory/all", icon: Warehouse },
+  { title: "Inventory", path: "/inventories/all", icon: Warehouse },
   { title: "Orders", path: "/orders/all", icon: ShoppingBag },
   { title: "Branches", path: "/branches/all", icon: GitBranch },
   { title: "Categories", path: "/categories/all", icon: ChartColumn },

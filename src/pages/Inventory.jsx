@@ -6,16 +6,14 @@ import InventoryTable from '../components/InventoryTable';
 
 const TITLES = {
   all: "All Inventories",
-  pending: "Update Inventory",
+  pending: "Update Inventory", 
   complete: "Add a Inventory",
-  // edit: "Edit a Branch",
 };
 
 const TAB_DESCRIPTIONS = {
   all: "Find all inventories.",
   pending: "Select a inventory and update its details.",
   complete: "Enter inventory details to create a new inventory.",
-  // edit: "Edit a Branch",
 };
 
 
@@ -35,23 +33,14 @@ const Inventory = () => {
           {description && <p>{description}</p>}
         </div>
       </header>
-
-      {/* {currentTab === "add" && (
-        <div>
-          <p className="font-bold">Fill in the details to add a new branch</p>
-          <BranchForm />
-        </div>
-      )} */}
-
       {currentTab === "pending" && (
         <div>
           <p className="font-bold text-center">
             Select a inventory to update its status or details
           </p>
-          <CategoryForm />
+          <p>Inventory </p>
         </div>
       )}
-
       {currentTab === "all" && (
         <div>
           <h3 className="text-center">Find all Inventories</h3>
@@ -61,5 +50,4 @@ const Inventory = () => {
     </section>
   );
 }
-
 export default Inventory

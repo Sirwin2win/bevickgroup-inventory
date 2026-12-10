@@ -4,6 +4,7 @@
    import authReducer  from '../features/auth/authSlice'
    import BranchReducer  from '../features/branches/branchSlice'
    import categoryReducer from '../features/category/categorySlice';
+   import branchInventoryReducer from '../features/branchInventory/branchInventorySlice';
   //  import mailReducer from '../features/mail/mailSlice'
 // import payReducer from '../features/pay/paySlice';
 // import orderReducer from '../features/orders/orderSlice'
@@ -29,6 +30,7 @@
          auth: authReducer,
          branches: BranchReducer,
         products: productReducer,
+        inventory: branchInventoryReducer,
         // cart : cartSlice,
         //  // product: detailSlice,
         //  filter: filterReducer,
