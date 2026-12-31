@@ -112,12 +112,19 @@ export const createInventory = createAsyncThunk(
 
 // PLUS: Add stock
 
-// PLUS: Add stock to existing inventory
+
 export const addStock = createAsyncThunk(
   "branchInventory/addStock",
   async ({ productId, branchId, quantity }, thunkAPI) => {
     try {
       const token = localStorage.getItem("token");
+
+      // Check authentication before making the request
+      if (!token || token === "null" || token === "undefined") {
+        return thunkAPI.rejectWithValue(
+          "Your session has expired. Please log in again."
+        );
+      }
 
       const response = await inventoryAPI.addStockAPI(
         productId,
@@ -131,7 +138,14 @@ export const addStock = createAsyncThunk(
         productId,
         branchId,
       };
+
     } catch (err) {
+      console.error("ADD STOCK ERROR:", {
+        status: err.response?.status,
+        response: err.response?.data,
+        message: err.message,
+      });
+
       return thunkAPI.rejectWithValue(
         err.response?.data?.message ||
         err.response?.data ||
@@ -143,38 +157,53 @@ export const addStock = createAsyncThunk(
 
 
 
+
+
 export const updateProductAndStock = createAsyncThunk(
-    "branchInventory/updateProductAndStock",
-    async (
-        { productId, branchId, updatedFields },
-        thunkAPI
-    ) => {
-        try {
-            const token = localStorage.getItem("token");
+  "branchInventory/updateProductAndStock",
+  async (
+    { productId, branchId, updatedFields },
+    thunkAPI
+  ) => {
+    try {
+      const token = localStorage.getItem("token");
 
-            const response =
-                await inventoryAPI.updateProductAndStockAPI(
-                    productId,
-                    branchId,
-                    updatedFields,
-                    token
-                );
+      // Check authentication
+      if (!token || token === "null" || token === "undefined") {
+        return thunkAPI.rejectWithValue(
+          "Your session has expired. Please log in again."
+        );
+      }
 
-            return {
-                ...response.data,
-                productId,
-                branchId,
-                updatedFields,
-            };
+      const response =
+        await inventoryAPI.updateProductAndStockAPI(
+          productId,
+          branchId,
+          updatedFields,
+          token
+        );
 
-        } catch (err) {
-            return thunkAPI.rejectWithValue(
-                err.response?.data?.message ||
-                err.response?.data ||
-                err.message
-            );
-        }
+      return {
+        ...response.data,
+        productId,
+        branchId,
+        updatedFields,
+      };
+
+    } catch (err) {
+      console.error("UPDATE PRODUCT AND STOCK ERROR:", {
+        status: err.response?.status,
+        response: err.response?.data,
+        message: err.message,
+      });
+
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message
+      );
     }
+  }
 );
 
 
