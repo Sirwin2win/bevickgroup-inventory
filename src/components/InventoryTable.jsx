@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
 import {
   fetchInventory,
   addStock,
@@ -28,14 +29,13 @@ const InventoryTable = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedInventory, setSelectedInventory] = useState(null);
 
-  // FETCH INVENTORY
   useEffect(() => {
     if (getInventoryStatus === "idle") {
       dispatch(fetchInventory());
     }
   }, [dispatch, getInventoryStatus]);
 
-  // GET UNIQUE BRANCHES
+  // UNIQUE BRANCHES
   const branches = [
     ...new Map(
       inventory.map((item) => [
@@ -48,7 +48,7 @@ const InventoryTable = () => {
     ).values(),
   ];
 
-  // GET UNIQUE PRODUCTS
+  // UNIQUE PRODUCTS
   const products = [
     ...new Map(
       inventory.map((item) => [
@@ -62,53 +62,51 @@ const InventoryTable = () => {
     ).values(),
   ];
 
-  // FIND INVENTORY FOR PRODUCT AND BRANCH
-  const getBranchInventory = (productId, branchId) => {
-    return inventory.find(
+  // FIND INVENTORY
+  const getBranchInventory = (productId, branchId) =>
+    inventory.find(
       (item) =>
         Number(item.productId) === Number(productId) &&
         Number(item.branchId) === Number(branchId)
     );
-  };
 
-  // PLUS BUTTON
   const handleIncreaseQuantity = (item) => {
     setSelectedInventory(item);
     setShowQuantityModal(true);
   };
 
-  // EYE BUTTON
   const handleEdit = (item) => {
     setSelectedInventory(item);
     setShowEditModal(true);
   };
 
-  // CLOSE MODALS
   const handleCloseModal = () => {
     setShowQuantityModal(false);
     setShowEditModal(false);
     setSelectedInventory(null);
   };
 
-  // LOADING
   if (getInventoryStatus === "loading") {
     return <p>Loading Inventory...</p>;
   }
 
-  // ERROR
   if (getInventoryStatus === "failed") {
-    return <p>Error: {error}</p>;
+    return (
+      <div>
+        <p>Error: {typeof error === "string" ? error : error?.message || "Unable to load inventory."}</p>
+        <button onClick={() => dispatch(fetchInventory())}>
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
     <div className="responsive-table-container">
 
-      {/* TABLE HEADER */}
       <div className="table-heading">
-
         <div>
           <h2>Branch Inventory</h2>
-
           <p>
             View and manage product quantities across branches.
           </p>
@@ -117,12 +115,9 @@ const InventoryTable = () => {
         <span className="table-count">
           {branches.length} Branches
         </span>
-
       </div>
 
-      {/* INVENTORY TABLE */}
       <div className="responsive-table-wrapper">
-
         <table className="responsive-table">
 
           <thead>
@@ -136,67 +131,45 @@ const InventoryTable = () => {
                   {branch.branchName}
                 </th>
               ))}
-
             </tr>
           </thead>
 
           <tbody>
-
             {products.length > 0 ? (
-
               products.map((product, index) => (
-
                 <tr key={product.productId}>
 
-                  {/* NUMBER */}
                   <td>{index + 1}</td>
 
-                  {/* PRODUCT NAME */}
                   <td>
-
                     <div className="table-user">
-
                       <div className="user-avatar">
                         {product.productName
                           ?.charAt(0)
                           .toUpperCase()}
                       </div>
 
-                      <span>
-                        {product.productName}
-                      </span>
-
+                      <span>{product.productName}</span>
                     </div>
-
                   </td>
 
-                  {/* CATEGORY */}
-                  <td>
-                    {product.categoryName}
-                  </td>
+                  <td>{product.categoryName}</td>
 
-                  {/* BRANCH INVENTORY */}
                   {branches.map((branch) => {
-
                     const item = getBranchInventory(
                       product.productId,
                       branch.branchId
                     );
 
                     return (
-
                       <td key={branch.branchId}>
-
                         {item ? (
-
                           <div className="inventory-actions">
 
-                            {/* QUANTITY */}
                             <span className="inventory-quantity">
                               {item.quantity}
                             </span>
 
-                            {/* PLUS: ADD STOCK */}
                             <button
                               type="button"
                               title="Increase quantity"
@@ -208,38 +181,25 @@ const InventoryTable = () => {
                               <Plus size={17} />
                             </button>
 
-                            {/* EYE: PATCH EDIT */}
                             <button
                               type="button"
                               title="Edit inventory"
                               className="inventory-eye-btn"
-                              onClick={() =>
-                                handleEdit(item)
-                              }
+                              onClick={() => handleEdit(item)}
                             >
                               <Eye size={17} />
                             </button>
 
                           </div>
-
                         ) : (
-
                           <span>—</span>
-
                         )}
-
                       </td>
-
                     );
-
                   })}
-
                 </tr>
-
               ))
-
             ) : (
-
               <tr>
                 <td
                   colSpan={branches.length + 3}
@@ -248,47 +208,46 @@ const InventoryTable = () => {
                   No inventory found.
                 </td>
               </tr>
-
             )}
-
           </tbody>
 
         </table>
-
       </div>
 
-      {/* PLUS MODAL */}
       {showQuantityModal && selectedInventory && (
-
         <QuantityModal
           inventory={selectedInventory}
           dispatch={dispatch}
           onClose={handleCloseModal}
           saving={addStockStatus === "loading"}
         />
-
       )}
 
-      {/* EYE MODAL */}
       {showEditModal && selectedInventory && (
-
         <EditInventoryModal
           inventory={selectedInventory}
           dispatch={dispatch}
           onClose={handleCloseModal}
           saving={updateStockStatus === "loading"}
         />
-
       )}
 
     </div>
   );
 };
 
+// ==========================================
+// ERROR HELPER
+// ==========================================
+
+const displayError = (err, fallback) => {
+  if (typeof err === "string") return err;
+
+  return err?.message || err?.error || fallback;
+};
 
 // ==========================================
-// PLUS MODAL
-// QUANTITY ONLY
+// ADD STOCK MODAL
 // ==========================================
 
 const QuantityModal = ({
@@ -297,7 +256,6 @@ const QuantityModal = ({
   onClose,
   saving,
 }) => {
-
   const [quantity, setQuantity] = useState("");
   const [error, setError] = useState("");
 
@@ -314,8 +272,6 @@ const QuantityModal = ({
     setError("");
 
     try {
-
-      // ADD STOCK TO EXISTING QUANTITY
       await dispatch(
         addStock({
           productId: inventory.productId,
@@ -324,35 +280,27 @@ const QuantityModal = ({
         })
       ).unwrap();
 
-      // REFRESH FROM DATABASE
       await dispatch(fetchInventory()).unwrap();
 
       onClose();
 
     } catch (err) {
-
       setError(
-        typeof err === "string"
-          ? err
-          : err?.message || "Failed to add stock."
+        displayError(err, "Failed to add stock.")
       );
-
     }
   };
 
   return (
-
     <div
       className="branch-modal-overlay"
       onClick={() => !saving && onClose()}
     >
-
       <div
         className="branch-modal"
         onClick={(e) => e.stopPropagation()}
       >
 
-        {/* CLOSE */}
         <button
           type="button"
           className="branch-modal-close"
@@ -362,40 +310,26 @@ const QuantityModal = ({
           &times;
         </button>
 
-        {/* HEADER */}
         <div className="branch-edit-header">
-
           <h2>Increase Quantity</h2>
-
-          <p>
-            Add stock to {inventory.productName}.
-          </p>
-
+          <p>Add stock to {inventory.productName}.</p>
         </div>
 
-        {/* BRANCH DETAILS */}
         <div className="inventory-branch-info">
-
           <p>
-            <strong>Branch:</strong>{" "}
-            {inventory.branchName}
+            <strong>Branch:</strong> {inventory.branchName}
           </p>
 
           <p>
-            <strong>Current Quantity:</strong>{" "}
-            {inventory.quantity}
+            <strong>Current Quantity:</strong> {inventory.quantity}
           </p>
-
         </div>
 
-        {/* ONE-FIELD FORM */}
         <form
           className="branch-edit-form"
           onSubmit={handleSubmit}
         >
-
           <div className="branch-form-group">
-
             <label>Quantity to Add</label>
 
             <input
@@ -406,17 +340,15 @@ const QuantityModal = ({
               onChange={(e) => setQuantity(e.target.value)}
               placeholder="Enter quantity to add"
               required
+              disabled={saving}
             />
-
           </div>
 
           {error && (
             <p className="form-error">{error}</p>
           )}
 
-          {/* BUTTONS */}
           <div className="branch-form-actions">
-
             <button
               type="button"
               className="branch-cancel-btn"
@@ -433,21 +365,15 @@ const QuantityModal = ({
             >
               {saving ? "Adding..." : "Add Quantity"}
             </button>
-
           </div>
-
         </form>
-
       </div>
-
     </div>
   );
 };
 
-
 // ==========================================
-// EYE MODAL
-// PATCH INVENTORY UPDATE
+// EDIT INVENTORY MODAL
 // ==========================================
 
 const EditInventoryModal = ({
@@ -456,17 +382,16 @@ const EditInventoryModal = ({
   onClose,
   saving,
 }) => {
-
   const [productName, setProductName] = useState(
     inventory.productName || ""
   );
 
   const [quantity, setQuantity] = useState(
-    inventory.quantity ?? 0
+    String(inventory.quantity ?? 0)
   );
 
   const [reorderLevel, setReorderLevel] = useState(
-    inventory.reorder_level ?? 3
+    String(inventory.reorder_level ?? 3)
   );
 
   const [error, setError] = useState("");
@@ -500,8 +425,6 @@ const EditInventoryModal = ({
     setError("");
 
     try {
-
-      // PATCH PRODUCT AND BRANCH INVENTORY
       await dispatch(
         updateProductAndStock({
           productId: inventory.productId,
@@ -515,35 +438,27 @@ const EditInventoryModal = ({
         })
       ).unwrap();
 
-      // REFRESH FROM DATABASE
       await dispatch(fetchInventory()).unwrap();
 
       onClose();
 
     } catch (err) {
-
       setError(
-        typeof err === "string"
-          ? err
-          : err?.message || "Failed to update inventory."
+        displayError(err, "Failed to update inventory.")
       );
-
     }
   };
 
   return (
-
     <div
       className="branch-modal-overlay"
       onClick={() => !saving && onClose()}
     >
-
       <div
         className="branch-modal"
         onClick={(e) => e.stopPropagation()}
       >
 
-        {/* CLOSE */}
         <button
           type="button"
           className="branch-modal-close"
@@ -553,41 +468,30 @@ const EditInventoryModal = ({
           &times;
         </button>
 
-        {/* HEADER */}
         <div className="branch-edit-header">
-
           <h2>Edit Inventory</h2>
 
           <p>
             Update product information and stock quantity.
           </p>
-
         </div>
 
-        {/* BRANCH DETAILS */}
         <div className="inventory-branch-info">
-
           <p>
-            <strong>Branch:</strong>{" "}
-            {inventory.branchName}
+            <strong>Branch:</strong> {inventory.branchName}
           </p>
 
           <p>
-            <strong>Category:</strong>{" "}
-            {inventory.categoryName}
+            <strong>Category:</strong> {inventory.categoryName}
           </p>
-
         </div>
 
-        {/* EDIT FORM */}
         <form
           className="branch-edit-form"
           onSubmit={handleSubmit}
         >
 
-          {/* PRODUCT NAME */}
           <div className="branch-form-group">
-
             <label>Product Name</label>
 
             <input
@@ -595,13 +499,11 @@ const EditInventoryModal = ({
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
               required
+              disabled={saving}
             />
-
           </div>
 
-          {/* QUANTITY */}
           <div className="branch-form-group">
-
             <label>Product Quantity</label>
 
             <input
@@ -611,13 +513,11 @@ const EditInventoryModal = ({
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               required
+              disabled={saving}
             />
-
           </div>
 
-          {/* REORDER LEVEL */}
           <div className="branch-form-group">
-
             <label>Reorder Level</label>
 
             <input
@@ -627,17 +527,15 @@ const EditInventoryModal = ({
               value={reorderLevel}
               onChange={(e) => setReorderLevel(e.target.value)}
               required
+              disabled={saving}
             />
-
           </div>
 
           {error && (
             <p className="form-error">{error}</p>
           )}
 
-          {/* BUTTONS */}
           <div className="branch-form-actions">
-
             <button
               type="button"
               className="branch-cancel-btn"
@@ -654,13 +552,10 @@ const EditInventoryModal = ({
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
-
           </div>
 
         </form>
-
       </div>
-
     </div>
   );
 };
