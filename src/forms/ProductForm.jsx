@@ -1,15 +1,17 @@
 
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import logo from "../assets/logo.jpg";
 import "./style.css";
 
-import { addProduct } from "../features/products/productSlice";
+import {
+  addProduct,
+  fetchProducts
+} from "../features/products/productSlice";
+
 import { fetchCategories } from "../features/category/categorySlice";
 
-const ProductForm = () => {
-  const navigate = useNavigate();
+const ProductForm = ({ onClose }) => {
   const dispatch = useDispatch();
 
   const [formData, setFormData] = useState({
@@ -29,14 +31,14 @@ const ProductForm = () => {
     (state) => state.categories
   );
 
-  // Fetch categories
+  // FETCH CATEGORIES
   useEffect(() => {
     if (getStatus === "idle") {
       dispatch(fetchCategories());
     }
   }, [dispatch, getStatus]);
 
-  // Handle input changes
+  // HANDLE INPUT CHANGES
   const onChange = (e) => {
     setFormData((prevState) => ({
       ...prevState,
@@ -44,7 +46,17 @@ const ProductForm = () => {
     }));
   };
 
-  // Handle form submission
+  // RESET FORM
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      categoryId: "",
+      description: "",
+      price: "",
+    });
+  };
+
+  // CREATE PRODUCT
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -56,18 +68,20 @@ const ProductForm = () => {
     };
 
     try {
-      const result = await dispatch(addProduct(product)).unwrap();
+      await dispatch(addProduct(product)).unwrap();
 
-      console.log("Product created:", result);
+      // REFRESH PRODUCTS TABLE
+      await dispatch(fetchProducts()).unwrap();
 
-      setFormData({
-        name: "",
-        categoryId: "",
-        description: "",
-        price: "",
-      });
+      // RESET FORM
+      resetForm();
 
-      navigate("/products");
+      // CLOSE MODAL
+      if (onClose) {
+        onClose();
+      }
+
+      alert("Product created successfully!");
 
     } catch (err) {
       console.error("Failed to create product:", err);
@@ -75,98 +89,120 @@ const ProductForm = () => {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
+    <div className="branch-edit-card">
+
+      {/* HEADER */}
+      <div className="branch-edit-header">
 
         <img
           src={logo}
           alt="Company Logo"
-          className="auth-logo"
         />
 
-        <p className="auth-subtitle">
-          Create Product
+        <h2>Create Product</h2>
+
+        <p>
+          Enter the product information below.
+          It will automatically be assigned to all existing branches.
         </p>
 
-        {error && (
-          <p className="error-message">
-            {typeof error === "string"
-              ? error
-              : error.message || "Failed to create product"}
-          </p>
-        )}
+      </div>
 
-        <form onSubmit={handleSubmit} className="auth-form">
+      {/* ERROR MESSAGE */}
+      {error && addProdStatus === "failed" && (
+        <p className="branch-error">
+          {typeof error === "string"
+            ? error
+            : error.message || "Failed to create product"}
+        </p>
+      )}
 
-          {/* PRODUCT NAME */}
-          <div className="product-form-group">
-            <label>Product Name</label>
+      {/* PRODUCT FORM */}
+      <form
+        onSubmit={handleSubmit}
+        className="branch-edit-form"
+      >
 
-            <input
-              type="text"
-              name="name"
-              value={name}
-              onChange={onChange}
-              placeholder="Enter product name"
-              required
-            />
-          </div>
+        {/* PRODUCT NAME */}
+        <div className="branch-form-group">
+          <label>Product Name</label>
 
-          {/* PRODUCT CATEGORY */}
-          <div className="product-form-group">
-            <label>Product Category</label>
+          <input
+            type="text"
+            name="name"
+            value={name}
+            onChange={onChange}
+            placeholder="Enter product name"
+            required
+          />
+        </div>
 
-            <select
-              name="categoryId"
-              value={categoryId}
-              onChange={onChange}
-              required
-            >
-              <option value="">Select Category</option>
+        {/* PRODUCT CATEGORY */}
+        <div className="branch-form-group">
+          <label>Product Category</label>
 
-              {categories?.map((category) => (
-                <option
-                  key={category.id}
-                  value={category.id}
-                >
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            name="categoryId"
+            value={categoryId}
+            onChange={onChange}
+            required
+          >
+            <option value="">Select Category</option>
 
-          {/* PRODUCT DESCRIPTION */}
-          <div className="product-form-group">
-            <label>Product Description</label>
+            {categories?.map((category) => (
+              <option
+                key={category.id}
+                value={category.id}
+              >
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-            <textarea
-              name="description"
-              value={description}
-              onChange={onChange}
-              placeholder="Enter product description"
-              rows="4"
-            />
-          </div>
+        {/* PRODUCT DESCRIPTION */}
+        <div className="branch-form-group">
+          <label>Product Description</label>
 
-          {/* PRODUCT PRICE */}
-          <div className="product-form-group">
-            <label>Product Price</label>
+          <textarea
+            name="description"
+            value={description}
+            onChange={onChange}
+            placeholder="Enter product description"
+            rows={4}
+          />
+        </div>
 
-            <input
-              type="number"
-              name="price"
-              value={price}
-              onChange={onChange}
-              placeholder="Enter product price"
-              min="0"
-              step="0.01"
-              required
-            />
-          </div>
+        {/* PRODUCT PRICE */}
+        <div className="branch-form-group">
+          <label>Product Price</label>
 
-          {/* SUBMIT */}
+          <input
+            type="number"
+            name="price"
+            value={price}
+            onChange={onChange}
+            placeholder="Enter product price"
+            min="0"
+            step="0.01"
+            required
+          />
+        </div>
+
+        {/* BUTTONS */}
+        <div className="branch-form-actions">
+
+          <button
+            type="button"
+            className="branch-cancel-btn"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+
           <button
             type="submit"
+            className="branch-update-btn"
             disabled={addProdStatus === "loading"}
           >
             {addProdStatus === "loading"
@@ -174,9 +210,12 @@ const ProductForm = () => {
               : "Create Product"}
           </button>
 
-        </form>
-      </div>
+        </div>
+
+      </form>
+
     </div>
   );
 };
+
 export default ProductForm;

@@ -1862,3 +1862,101 @@ tbody tr:hover {
   opacity: 0.7;
 }
 
+
+
+/* =====================================
+   CREATE BRANCH BUTTON
+===================================== */
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+  white-space: nowrap;
+}
+
+.primary-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+/* =====================================
+   CREATE BRANCH MODAL
+===================================== */
+
+.branch-modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  overflow-y: auto;
+  backdrop-filter: blur(3px);
+}
+
+.branch-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 35px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: branchModalSlide 0.3s ease;
+}
+
+@media (max-width: 480px) {
+  .branch-modal {
+    padding: 28px 20px;
+    border-radius: 12px;
+  }
+
+  .primary-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+
+/* =====================================
+   INVENTORY PLUS BUTTON
+===================================== */
+
+.inventory-plus-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: #dcfce7;
+  color: #15803d;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inventory-plus-btn:hover {
+  background: #16a34a;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.inventory-plus-btn svg {
+  stroke-width: 2.5;
+}

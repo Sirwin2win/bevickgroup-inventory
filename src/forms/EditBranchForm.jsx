@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
 import logo from "../assets/logo.jpg";
 
 import {
@@ -9,10 +8,9 @@ import {
   updateBranch,
 } from "../features/branches/branchSlice";
 
-const EditBranchForm = ({ onClose }) => {
+const EditBranchForm = ({ id, onClose }) => {
   const dispatch = useDispatch();
-  const { id } = useParams();
-console.log(id)
+
   const {
     currentBranch,
     updBranchStatus,
@@ -25,22 +23,21 @@ console.log(id)
     description: "",
   });
 
-  // Fetch branch details
+  // Fetch selected branch
   useEffect(() => {
     if (id) {
       dispatch(fetchBranchById(id));
     }
   }, [dispatch, id]);
 
-  console.log(currentBranch)
-  // Populate inputs when branch data is received
+  // Populate form when branch data arrives
   useEffect(() => {
     if (currentBranch) {
       const branch = currentBranch.data || currentBranch;
 
-      if (
-        String(branch._id || branch.id) === String(id)
-      ) {
+      const branchId = branch._id || branch.id;
+
+      if (String(branchId) === String(id)) {
         setFormData({
           name: branch.name || "",
           description: branch.description || "",
@@ -61,21 +58,31 @@ console.log(id)
 
   // Submit updated branch
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!id) return;
+  if (!id) return;
 
+  try {
     const result = await dispatch(
       updateBranch({
         id,
-        branchData: formData,
+        updatedFields: formData,
       })
-    );
+    ).unwrap();
 
-    if (updateBranch.fulfilled.match(result)) {
-      if (onClose) onClose();
-    }
-  };
+    alert("Branch updated successfully!");
+
+    if (onClose) onClose();
+
+  } catch (error) {
+    console.error("Update branch error:", error);
+    alert(
+      typeof error === "string"
+        ? error
+        : "Failed to update branch"
+    );
+  }
+};
 
   return (
     <div
@@ -87,7 +94,6 @@ console.log(id)
         onClick={(e) => e.stopPropagation()}
       >
 
-        {/* CLOSE BUTTON */}
         <button
           type="button"
           className="branch-modal-close"
@@ -96,7 +102,6 @@ console.log(id)
           &times;
         </button>
 
-        {/* FORM HEADER */}
         <div className="branch-edit-header">
           <img src={logo} alt="Company Logo" />
 
@@ -107,93 +112,86 @@ console.log(id)
           </p>
         </div>
 
-        {/* FETCH ERROR */}
         {fetchBranchStatus === "failed" && (
           <div className="branch-error">
             {error || "Unable to load branch details"}
           </div>
         )}
 
-        {/* UPDATE ERROR */}
         {updBranchStatus === "failed" && (
           <div className="branch-error">
             {error || "Unable to update branch"}
           </div>
         )}
 
-        {/* LOADING */}
-        {fetchBranchStatus === "loading" && (
+        {fetchBranchStatus === "loading" ? (
           <p className="branch-loading">
             Loading branch details...
           </p>
+        ) : (
+          <form
+            className="branch-edit-form"
+            onSubmit={handleSubmit}
+          >
+
+            <div className="branch-form-group">
+              <label htmlFor="branch-name">
+                Branch Name
+              </label>
+
+              <input
+                id="branch-name"
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={onChange}
+                placeholder="Enter branch name"
+                required
+              />
+            </div>
+
+            <div className="branch-form-group">
+              <label htmlFor="branch-description">
+                Branch Description
+              </label>
+
+              <textarea
+                id="branch-description"
+                name="description"
+                value={formData.description}
+                onChange={onChange}
+                placeholder="Enter branch description"
+                rows={4}
+                required
+              />
+            </div>
+
+            <div className="branch-form-actions">
+
+              <button
+                type="button"
+                className="branch-cancel-btn"
+                onClick={onClose}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="branch-update-btn"
+                disabled={
+                  updBranchStatus === "loading" ||
+                  fetchBranchStatus === "loading"
+                }
+              >
+                {updBranchStatus === "loading"
+                  ? "Updating..."
+                  : "Update Branch"}
+              </button>
+
+            </div>
+          </form>
         )}
-
-        {/* FORM - ALWAYS VISIBLE */}
-        <form
-          className="branch-edit-form"
-          onSubmit={handleSubmit}
-        >
-
-          {/* BRANCH NAME */}
-          <div className="branch-form-group">
-            <label htmlFor="branch-name">
-              Branch Name
-            </label>
-
-            <input
-              id="branch-name"
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={onChange}
-              placeholder="Enter branch name"
-              required
-            />
-          </div>
-
-          {/* BRANCH DESCRIPTION */}
-          <div className="branch-form-group">
-            <label htmlFor="branch-description">
-              Branch Description
-            </label>
-
-            <textarea
-              id="branch-description"
-              name="description"
-              value={formData.description}
-              onChange={onChange}
-              placeholder="Enter branch description"
-              rows={4}
-              required
-            />
-          </div>
-
-          {/* BUTTONS */}
-          <div className="branch-form-actions">
-
-            <button
-              type="button"
-              className="branch-cancel-btn"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="branch-update-btn"
-              disabled={
-                updBranchStatus === "loading" ||
-                fetchBranchStatus === "loading"
-              }
-            >
-              {updBranchStatus === "loading"
-                ? "Updating..."
-                : "Update Branch"}
-            </button>
-
-          </div>
-        </form>
 
       </div>
     </div>

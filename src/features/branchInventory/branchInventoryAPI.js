@@ -58,17 +58,19 @@ export const addStockAPI = (productId, branchId, quantity, token) =>
         }
     );
 
-// EYE: Update product name, quantity and reorder level
+
+// EYE: Partially update product and branch inventory
 export const updateProductAndStockAPI = (
     productId,
     branchId,
     updatedFields,
     token
 ) =>
-    axios.put(
+    axios.patch(
         `${API_BASE}/product-stock/${productId}/${branchId}`,
         updatedFields,
         {
             headers: authHeaders(token),
         }
     );
+

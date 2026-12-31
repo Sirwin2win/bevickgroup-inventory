@@ -111,26 +111,38 @@ export const createInventory = createAsyncThunk(
 );
 
 // PLUS: Add stock
+
+// PLUS: Add stock to existing inventory
 export const addStock = createAsyncThunk(
-    "branchInventory/addStock",
-    async ({ productId, branchId, quantity }, thunkAPI) => {
-        try {
-            const token = localStorage.getItem("token");
-            const response = await inventoryAPI.addStockAPI(
-                productId,
-                branchId,
-                quantity,
-                token
-            );
-            return response.data;
-        } catch (err) {
-            return thunkAPI.rejectWithValue(
-                err.response?.data || err.message
-            );
-        }
+  "branchInventory/addStock",
+  async ({ productId, branchId, quantity }, thunkAPI) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await inventoryAPI.addStockAPI(
+        productId,
+        branchId,
+        quantity,
+        token
+      );
+
+      return {
+        ...response.data,
+        productId,
+        branchId,
+      };
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message
+      );
     }
+  }
 );
-// EYE: Update product name and branch inventory
+
+
+
 export const updateProductAndStock = createAsyncThunk(
     "branchInventory/updateProductAndStock",
     async (
@@ -152,15 +164,22 @@ export const updateProductAndStock = createAsyncThunk(
                 ...response.data,
                 productId,
                 branchId,
-                ...updatedFields,
+                updatedFields,
             };
+
         } catch (err) {
             return thunkAPI.rejectWithValue(
-                err.response?.data || err.message
+                err.response?.data?.message ||
+                err.response?.data ||
+                err.message
             );
         }
     }
 );
+
+
+
+
 // Slice
 const branchInventorySlice = createSlice({
     name: "inventory",
@@ -248,29 +267,37 @@ const branchInventorySlice = createSlice({
             state.error = action.payload;
         })
         // PLUS: Add stock
-        .addCase(addStock.pending, (state) => {
-            state.addStockStatus = "loading";
-            state.error = null;
-        })
-        .addCase(addStock.fulfilled, (state) => {
-            state.addStockStatus = "succeeded";
-        })
-        .addCase(addStock.rejected, (state, action) => {
-            state.addStockStatus = "failed";
-            state.error = action.payload;
-        })
-        // EYE: Update product and stock
-        .addCase(updateProductAndStock.pending, (state) => {
-            state.updateStockStatus = "loading";
-            state.error = null;
-        })
-        .addCase(updateProductAndStock.fulfilled, (state) => {
-            state.updateStockStatus = "succeeded";
-        })
-        .addCase(updateProductAndStock.rejected, (state, action) => {
-            state.updateStockStatus = "failed";
-            state.error = action.payload;
-        });
+        
+// PLUS: Add stock
+.addCase(addStock.pending, (state) => {
+  state.addStockStatus = "loading";
+  state.error = null;
+})
+
+.addCase(addStock.fulfilled, (state) => {
+  state.addStockStatus = "succeeded";
+})
+
+.addCase(addStock.rejected, (state, action) => {
+  state.addStockStatus = "failed";
+  state.error = action.payload;
+})
+
+// EYE: Update product and stock
+.addCase(updateProductAndStock.pending, (state) => {
+  state.updateStockStatus = "loading";
+  state.error = null;
+})
+
+.addCase(updateProductAndStock.fulfilled, (state) => {
+  state.updateStockStatus = "succeeded";
+})
+
+.addCase(updateProductAndStock.rejected, (state, action) => {
+  state.updateStockStatus = "failed";
+  state.error = action.payload;
+});
+
     },
 });
 export const {

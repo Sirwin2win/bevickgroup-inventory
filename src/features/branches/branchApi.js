@@ -1,31 +1,38 @@
-// src/features/products/productAPI.js
 
 import axios from "axios";
 
 const API_BASE = "https://api2.buywaterh2o.com/api/inBranches";
 
-export const fetchBranchesAPI = () => axios.get(API_BASE);
-export const fetchBranchByIdAPI = (id) => axios.get(`${API_BASE}/${id}`);
-// export const createBranchesAPI = (branches) => axios.post(API_BASE, branches);
-// export const updateBranchesAPI = (id, branches) =>
-  // axios.put(`${API_BASE}/${id}`, branches);
-// export const deleteBranchesAPI = (id) => axios.delete(`${API_BASE}/${id}`);
+const getAuthConfig = () => {
+  const token = localStorage.getItem("token");
 
-export const createBranchesAPI = (branches, token) =>
-  axios.post(API_BASE, branches, {
+  if (!token) {
+    throw new Error("Token missing. Please log in again.");
+  }
+
+  return {
     headers: {
       Authorization: `Bearer ${token}`,
     },
-  });
-export const updateBranchAPI = (id, branches, token) =>
-  axios.patch(`${API_BASE}/${id}`, branches, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-export const deleteBranchAPI = (id, token) =>
-  axios.delete(`${API_BASE}/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  };
+};
+
+// GET ALL BRANCHES
+export const fetchBranchesAPI = () =>
+  axios.get(API_BASE);
+
+// GET BRANCH BY ID
+export const fetchBranchByIdAPI = (id) =>
+  axios.get(`${API_BASE}/${id}`);
+
+// CREATE BRANCH
+export const createBranchesAPI = (data) =>
+  axios.post(API_BASE, data, getAuthConfig());
+
+// UPDATE BRANCH - PUT
+export const updateBranchAPI = (id, data) =>
+  axios.put(`${API_BASE}/${id}`, data, getAuthConfig());
+
+// DELETE BRANCH
+export const deleteBranchAPI = (id) =>
+  axios.delete(`${API_BASE}/${id}`, getAuthConfig());

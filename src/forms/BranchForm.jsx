@@ -1,83 +1,156 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
-import logo from '../assets/logo.jpg'
-import "./style.css";
-import { createBranch } from "../features/branches/branchSlice";
+import logo from "../assets/logo.jpg";
 
+import {
+  createBranch,
+  fetchBranches,
+} from "../features/branches/branchSlice";
 
+import {
+  fetchInventory,
+} from "../features/branchInventory/branchInventorySlice";
 
-const BranchForm = () => {
-  const navigate = useNavigate();
+const BranchForm = ({ onClose }) => {
   const dispatch = useDispatch();
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
   });
-  const { name,description } = formData;
 
-  const { branches,addBranchStatus,error } = useSelector((state) => state.branches);
+  const { name, description } = formData;
+
+  const { addBranchStatus, error } = useSelector(
+    (state) => state.branches
+  );
+
   const onChange = (e) => {
-    setFormData((prevState) => ({
-      ...prevState,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
     }));
   };
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // const fullName = `${user.firstName} ${user.lastName}`;
-    const branches = {
-     name:name,
-     description:description
+
+    const branchData = {
+      name: name.trim(),
+      description: description.trim(),
     };
-    console.log(branches)
-    dispatch(createBranch(branches));
-    // navigate("../product");
-    setFormData({
-     name:"",
-     description:""
-    });
+
+    try {
+      await dispatch(createBranch(branchData)).unwrap();
+
+      await dispatch(fetchBranches()).unwrap();
+
+      await dispatch(fetchInventory()).unwrap();
+
+      alert("Branch created successfully!");
+
+      setFormData({
+        name: "",
+        description: "",
+      });
+
+      onClose();
+
+    } catch (err) {
+      console.error("Branch creation failed:", err);
+
+      alert(
+        typeof err === "string"
+          ? err
+          : "Unable to create branch. Please try again."
+      );
+    }
   };
+
   return (
-    <div className="auth-container">
-      <div className="auth-card">
+    <div className="branch-edit-card">
+
+      <div className="branch-edit-header">
+
         <img
           src={logo}
           alt="Company Logo"
-          className="auth-logo"
         />
-        <p className="auth-subtitle">
-          Create Branch
+
+        <h2>Create New Branch</h2>
+
+        <p>
+          Enter the details below to register a new branch.
         </p>
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div>
-            <label>Branch Name</label>
-            <input
-              type="name"
-              name="name"
-              value={formData.name}
-              onChange={onChange}
-              placeholder="Enter name address"
-              required
-            />
-          </div>
-<div>
-            <label>Branch Description</label>
-            <input
-              type="description"
-              name="description"
-              value={formData.description}
-              onChange={onChange}
-              placeholder="Enter description address"
-              required
-            />
-          </div>
-          <button type="submit" >
-            {addBranchStatus==='loading'?'Creating...':'Create'}
-          </button>
-        </form>
+
       </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="branch-edit-form"
+      >
+
+        <div className="branch-form-group">
+          <label>Branch Name</label>
+
+          <input
+            type="text"
+            name="name"
+            value={name}
+            onChange={onChange}
+            placeholder="Enter branch name"
+            required
+          />
+        </div>
+
+        <div className="branch-form-group">
+          <label>Branch Description</label>
+
+          <textarea
+            name="description"
+            value={description}
+            onChange={onChange}
+            placeholder="Enter branch description"
+            rows={4}
+            required
+          />
+        </div>
+
+        {error && addBranchStatus === "failed" && (
+          <p className="branch-error">
+            {typeof error === "string"
+              ? error
+              : "Failed to create branch."}
+          </p>
+        )}
+
+        <div className="branch-form-actions">
+
+          <button
+            type="button"
+            className="branch-cancel-btn"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="branch-update-btn"
+            disabled={addBranchStatus === "loading"}
+          >
+            {addBranchStatus === "loading"
+              ? "Creating..."
+              : "Create Branch"}
+          </button>
+
+        </div>
+
+      </form>
+
     </div>
-  )
-}
-export default BranchForm
+  );
+};
+
+export default BranchForm;

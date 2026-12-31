@@ -41,11 +41,28 @@ const BranchTable = () => {
   };
 
   // Delete branch
-  const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this branch?')) {
-      dispatch(deleteBranch(id));
-    }
-  };
+  const handleDelete = async (id) => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this branch? All its inventory records will also be deleted."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await dispatch(deleteBranch(id)).unwrap();
+
+    alert("Branch deleted successfully!");
+
+  } catch (error) {
+    console.error("Delete branch error:", error);
+
+    alert(
+      typeof error === "string"
+        ? error
+        : "Failed to delete branch."
+    );
+  }
+};
 
   if (branchStatus === 'loading') {
     return <p>Loading Branches...</p>;
