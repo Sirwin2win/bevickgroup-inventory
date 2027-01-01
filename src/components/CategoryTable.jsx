@@ -10,7 +10,7 @@ import {
 
 import EditCategoryForm from "../forms/EditCategoryForm";
 
-const CategoryTable = () => {
+const CategoryTable = ({ searchTerm = "" }) => {
   const dispatch = useDispatch();
 
   const {
@@ -18,37 +18,54 @@ const CategoryTable = () => {
     getStatus,
     deleteStatus,
     error,
-  } = useSelector((state) => state.categories);
+  } = useSelector(state => state.categories);
 
-  // Modal states
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
-  // Fetch categories
   useEffect(() => {
     if (getStatus === "idle") {
       dispatch(fetchCategories());
     }
   }, [dispatch, getStatus]);
 
-  // Open edit modal
+  // SEARCH CATEGORIES
+  const filteredCategories = categories.filter(category => {
+    const search = searchTerm.trim().toLowerCase();
+
+    if (!search) return true;
+
+    return [
+      category.name,
+      category.description
+    ].some(value =>
+      String(value || "").toLowerCase().includes(search)
+    );
+  });
+
   const handleEdit = (id) => {
     setSelectedCategoryId(id);
     setShowEditModal(true);
   };
 
-  // Close edit modal
   const handleCloseModal = () => {
     setShowEditModal(false);
     setSelectedCategoryId(null);
   };
 
-  // Delete category
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (
       window.confirm("Are you sure you want to delete this category?")
     ) {
-      dispatch(deleteCategory(id));
+      try {
+        await dispatch(deleteCategory(id)).unwrap();
+      } catch (err) {
+        alert(
+          typeof err === "string"
+            ? err
+            : "Failed to delete category."
+        );
+      }
     }
   };
 
@@ -74,11 +91,12 @@ const CategoryTable = () => {
         </div>
 
         <span className="table-count">
-          {categories.length} Categories
+          {filteredCategories.length} of {categories.length} Categories
         </span>
       </div>
 
       <div className="responsive-table-wrapper">
+
         <table className="responsive-table">
 
           <thead>
@@ -91,18 +109,23 @@ const CategoryTable = () => {
           </thead>
 
           <tbody>
-            {categories.length > 0 ? (
-              categories.map((category, index) => (
+
+            {filteredCategories.length > 0 ? (
+
+              filteredCategories.map((category, index) => (
                 <tr key={category.id}>
+
                   <td>{index + 1}</td>
 
                   <td>
                     <div className="table-user">
+
                       <div className="user-avatar">
                         {category.name?.charAt(0).toUpperCase()}
                       </div>
 
                       <span>{category.name}</span>
+
                     </div>
                   </td>
 
@@ -130,21 +153,28 @@ const CategoryTable = () => {
                       <Trash className="inline-block size-5 text-red-500" />
                     </button>
                   </td>
+
                 </tr>
               ))
+
             ) : (
+
               <tr>
                 <td colSpan="4" className="empty-table">
-                  No Categories found.
+                  {searchTerm
+                    ? `No categories found matching "${searchTerm}".`
+                    : "No categories found."}
                 </td>
               </tr>
+
             )}
+
           </tbody>
 
         </table>
+
       </div>
 
-      {/* EDIT CATEGORY MODAL */}
       {showEditModal && (
         <EditCategoryForm
           id={selectedCategoryId}

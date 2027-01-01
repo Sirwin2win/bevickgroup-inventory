@@ -1,13 +1,18 @@
+
 import React from "react";
-import { useLocation } from "react-router-dom";
-import { Plus } from "lucide-react";
-import UserRoleForm from "../forms/UserRoleForm";
-import {AssignPermissions} from "../components/AssignPermissions";
+import {
+  useLocation,
+  useOutletContext
+} from "react-router-dom";
+
+import { AssignPermissions } from "../components/AssignPermissions";
 import AllUsers from "../components/AllUsers";
 
 function Users() {
   const location = useLocation();
-  const currentTab = location.pathname.split("/").pop();
+  const { searchTerm = "" } = useOutletContext();
+
+  const currentTab = location.pathname.split("/").filter(Boolean).pop() || "all";
 
   const titles = {
     all: "All Users",
@@ -17,39 +22,33 @@ function Users() {
 
   return (
     <div className="panel page-panel">
+
       <div className="page-heading">
         <div>
-          <h2>{titles[currentTab]}</h2>
-          {/* <p>Manage your application users.</p> */}
+          <h2>{titles[currentTab] || "Users"}</h2>
         </div>
-{/* 
-        {currentTab !== "add" && (
-          <button className="primary-btn">
-            <Plus size={17} /> Add User
-          </button>
-        )} */}
       </div>
 
-      {currentTab === "add" &&
-      <div>
-        <p className="font-bold">Select roles and the tick the desired permissions</p>
-        <AssignPermissions />
-      </div>
-      }
+      {/* ASSIGN PERMISSIONS */}
+      {currentTab === "add" && (
+        <div>
+          <p className="font-bold">
+            Select roles and tick the desired permissions
+          </p>
 
-      {/* {currentTab === "active" &&
-      <div>
-        <p className="font-bold text-center">Select the user and the appropriate Role and submit</p>
-        <UserRoleForm />
-      </div>
-      } */}
+          <AssignPermissions />
+        </div>
+      )}
 
-      {currentTab === "all" &&
-      <div>
-        <h3 className="text-center">Find all Users</h3>
-        <AllUsers />
-      </div>
-      }
+      {/* ALL USERS */}
+      {currentTab === "all" && (
+        <div>
+          <h3 className="text-center">Find all Users</h3>
+
+          <AllUsers searchTerm={searchTerm} />
+        </div>
+      )}
+
     </div>
   );
 }

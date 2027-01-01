@@ -5,7 +5,9 @@ import {
   Bell,
   Menu,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Search,
+  X
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar";
@@ -25,19 +27,27 @@ const pageTitles = {
 function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const location = useLocation();
 
-  const currentPage = location.pathname.split("/")[1] || "dashboard";
+  const currentPage =
+    location.pathname.split("/")[1] || "dashboard";
 
   const pageTitle = pageTitles[currentPage] || "Dashboard";
 
+  // Close mobile sidebar and clear search when navigating
   useEffect(() => {
     setMobileOpen(false);
+    setSearchTerm("");
   }, [location.pathname]);
 
   return (
-    <div className={`dashboard ${collapsed ? "sidebar-is-collapsed" : ""}`}>
+    <div
+      className={`dashboard ${
+        collapsed ? "sidebar-is-collapsed" : ""
+      }`}
+    >
 
       <Sidebar
         collapsed={collapsed}
@@ -48,7 +58,9 @@ function DashboardLayout() {
 
         <header className="topbar">
 
+          {/* MOBILE MENU */}
           <button
+            type="button"
             className="mobile-menu"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Open sidebar"
@@ -56,33 +68,80 @@ function DashboardLayout() {
             <Menu size={21} />
           </button>
 
+          {/* DESKTOP SIDEBAR COLLAPSE */}
           <button
+            type="button"
             className="desktop-collapse"
             onClick={() => setCollapsed(!collapsed)}
             aria-label="Toggle sidebar"
           >
-            {collapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+            {collapsed ? (
+              <ChevronRight size={20} />
+            ) : (
+              <ChevronLeft size={20} />
+            )}
           </button>
 
+          {/* PAGE TITLE */}
           <h3>{pageTitle}</h3>
 
+          {/* GLOBAL SEARCH */}
+          <div className="global-search">
+
+            <Search size={19} />
+
+            <input
+              type="text"
+              placeholder={`Search ${pageTitle.toLowerCase()}...`}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label={`Search ${pageTitle}`}
+            />
+
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                aria-label="Clear search"
+              >
+                <X size={17} />
+              </button>
+            )}
+
+          </div>
+
+          {/* PROFILE */}
           <div className="profile">
-            <button className="notification-btn">
+
+            <button
+              type="button"
+              className="notification-btn"
+              aria-label="Notifications"
+            >
               <Bell size={20} />
             </button>
+
             <span>Admin</span>
+
           </div>
 
         </header>
 
         <Navbar />
 
+        {/* CHILD PAGE CONTENT */}
         <section className="content">
-          <Outlet />
+          <Outlet
+            context={{
+              searchTerm,
+              setSearchTerm
+            }}
+          />
         </section>
 
       </main>
 
+      {/* MOBILE SIDEBAR OVERLAY */}
       {mobileOpen && (
         <div
           className="sidebar-overlay"

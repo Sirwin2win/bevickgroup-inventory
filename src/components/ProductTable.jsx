@@ -11,7 +11,7 @@ import { Pencil, Trash } from "lucide-react";
 
 import EditProductForm from "../forms/EditProductForm";
 
-const ProductTable = () => {
+const ProductTable = ({ searchTerm = "" }) => {
   const dispatch = useDispatch();
 
   const {
@@ -19,14 +19,10 @@ const ProductTable = () => {
     getProdStatus,
     deleteProdStatus,
     error,
-  } = useSelector((state) => state.products);
+  } = useSelector(state => state.products);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  // ==========================================
-  // FETCH PRODUCTS
-  // ==========================================
 
   useEffect(() => {
     if (getProdStatus === "idle") {
@@ -34,13 +30,25 @@ const ProductTable = () => {
     }
   }, [dispatch, getProdStatus]);
 
-  // ==========================================
-  // OPEN EDIT MODAL
-  // ==========================================
+  // SEARCH PRODUCTS
+  const filteredProducts = products.filter(product => {
+    const search = searchTerm.trim().toLowerCase();
 
-  const handleEdit = (product) => {
-    console.log("Selected product:", product);
+    if (!search) return true;
 
+    return [
+      product.name,
+      product.categoryName,
+      product.category_name,
+      product.categoryId,
+      product.description,
+      product.price
+    ].some(value =>
+      String(value ?? "").toLowerCase().includes(search)
+    );
+  });
+
+  const handleEdit = product => {
     if (!product?.id) {
       console.error("Product ID is missing:", product);
       return;
@@ -50,20 +58,12 @@ const ProductTable = () => {
     setShowEditModal(true);
   };
 
-  // ==========================================
-  // CLOSE EDIT MODAL
-  // ==========================================
-
   const handleCloseModal = () => {
     setShowEditModal(false);
     setSelectedProduct(null);
   };
 
-  // ==========================================
-  // DELETE PRODUCT
-  // ==========================================
-
-  const handleDelete = async (id) => {
+  const handleDelete = async id => {
     if (
       !window.confirm(
         "Are you sure you want to delete this product?"
@@ -75,10 +75,11 @@ const ProductTable = () => {
     try {
       await dispatch(deleteProduct(id)).unwrap();
 
-      dispatch(fetchProducts());
+      await dispatch(fetchProducts()).unwrap();
 
     } catch (err) {
       console.error("DELETE PRODUCT ERROR:", err);
+
       alert(
         typeof err === "string"
           ? err
@@ -87,25 +88,19 @@ const ProductTable = () => {
     }
   };
 
-  // ==========================================
-  // LOADING
-  // ==========================================
-
   if (getProdStatus === "loading") {
     return <p>Loading Products...</p>;
   }
-
-  // ==========================================
-  // ERROR
-  // ==========================================
 
   if (getProdStatus === "failed") {
     return (
       <div>
         <p>
-          Error: {typeof error === "string"
-            ? error
-            : error?.message || "Unable to load products."}
+          Error: {
+            typeof error === "string"
+              ? error
+              : error?.message || "Unable to load products."
+          }
         </p>
 
         <button onClick={() => dispatch(fetchProducts())}>
@@ -114,10 +109,6 @@ const ProductTable = () => {
       </div>
     );
   }
-
-  // ==========================================
-  // RENDER
-  // ==========================================
 
   return (
     <div className="responsive-table-container">
@@ -129,7 +120,7 @@ const ProductTable = () => {
         </div>
 
         <span className="table-count">
-          {products.length} Products
+          {filteredProducts.length} of {products.length} Products
         </span>
       </div>
 
@@ -150,10 +141,9 @@ const ProductTable = () => {
 
           <tbody>
 
-            {products.length > 0 ? (
+            {filteredProducts.length > 0 ? (
 
-              products.map((product, index) => (
-
+              filteredProducts.map((product, index) => (
                 <tr key={product.id}>
 
                   <td>{index + 1}</td>
@@ -214,14 +204,15 @@ const ProductTable = () => {
                   </td>
 
                 </tr>
-
               ))
 
             ) : (
 
               <tr>
                 <td colSpan="6" className="empty-table">
-                  No products found.
+                  {searchTerm
+                    ? `No products found matching "${searchTerm}".`
+                    : "No products found."}
                 </td>
               </tr>
 
@@ -232,8 +223,6 @@ const ProductTable = () => {
         </table>
 
       </div>
-
-      {/* EDIT PRODUCT MODAL */}
 
       {showEditModal && selectedProduct && (
         <EditProductForm

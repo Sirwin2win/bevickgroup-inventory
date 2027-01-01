@@ -1,6 +1,10 @@
 
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
+import {
+  useLocation,
+  useOutletContext
+} from "react-router-dom";
+
 import ProductForm from "../forms/ProductForm";
 import ProductTable from "../components/ProductTable";
 
@@ -18,6 +22,8 @@ const TAB_DESCRIPTIONS = {
 
 const Products = () => {
   const { pathname } = useLocation();
+  const { searchTerm = "" } = useOutletContext();
+
   const [showModal, setShowModal] = useState(false);
 
   const segments = pathname.split("/").filter(Boolean);
@@ -43,6 +49,7 @@ const Products = () => {
         {/* CREATE PRODUCT BUTTON */}
         {currentTab === "all" && (
           <button
+            type="button"
             className="primary-btn"
             onClick={() => setShowModal(true)}
           >
@@ -66,7 +73,7 @@ const Products = () => {
       {/* ALL PRODUCTS */}
       {currentTab === "all" && (
         <div>
-          <ProductTable />
+          <ProductTable searchTerm={searchTerm} />
         </div>
       )}
 
@@ -85,6 +92,7 @@ const Products = () => {
               type="button"
               className="branch-modal-close"
               onClick={closeModal}
+              aria-label="Close modal"
             >
               &times;
             </button>

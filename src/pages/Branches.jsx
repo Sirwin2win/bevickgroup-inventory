@@ -1,6 +1,10 @@
 
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
+import {
+  useLocation,
+  useOutletContext
+} from "react-router-dom";
+
 import { Plus, X } from "lucide-react";
 import BranchForm from "../forms/BranchForm";
 import BranchTable from "../components/BranchTable";
@@ -19,6 +23,7 @@ const TAB_DESCRIPTIONS = {
 
 const Branches = () => {
   const { pathname } = useLocation();
+  const { searchTerm = "" } = useOutletContext();
 
   const segments = pathname.split("/").filter(Boolean);
   const currentTab = segments[segments.length - 1] || "all";
@@ -34,13 +39,12 @@ const Branches = () => {
       <header className="page-heading">
         <div>
           <h2>{heading}</h2>
-          <p>
-            {description || "Manage your branches."}
-          </p>
+          <p>{description || "Manage your branches."}</p>
         </div>
 
         {currentTab === "all" && (
           <button
+            type="button"
             className="primary-btn"
             onClick={() => setShowCreateModal(true)}
           >
@@ -51,11 +55,11 @@ const Branches = () => {
       </header>
 
       {currentTab === "all" && (
-        <BranchTable />
+        <BranchTable searchTerm={searchTerm} />
       )}
 
       {currentTab === "active" && (
-        <BranchTable />
+        <BranchTable searchTerm={searchTerm} />
       )}
 
       {/* CREATE BRANCH MODAL */}
@@ -73,6 +77,7 @@ const Branches = () => {
               type="button"
               className="branch-modal-close"
               onClick={() => setShowCreateModal(false)}
+              aria-label="Close modal"
             >
               <X size={20} />
             </button>
