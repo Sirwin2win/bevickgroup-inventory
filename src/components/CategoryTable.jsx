@@ -1,53 +1,67 @@
 
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Pencil, Trash } from 'lucide-react';
-// import EditBranchForm from '../forms/EditBranchForm';
-import { deleteCategory, fetchCategories } from '../features/category/categorySlice';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Pencil, Trash } from "lucide-react";
 
+import {
+  deleteCategory,
+  fetchCategories,
+} from "../features/category/categorySlice";
 
+import EditCategoryForm from "../forms/EditCategoryForm";
 
 const CategoryTable = () => {
   const dispatch = useDispatch();
+
   const {
     categories = [],
     getStatus,
+    deleteStatus,
     error,
-  } = useSelector(state => state.categories);
+  } = useSelector((state) => state.categories);
 
   // Modal states
   const [showEditModal, setShowEditModal] = useState(false);
-  const [selectedBranchId, setSelectedBranchId] = useState(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
+  // Fetch categories
   useEffect(() => {
-    if (getStatus === 'idle') {
+    if (getStatus === "idle") {
       dispatch(fetchCategories());
     }
   }, [dispatch, getStatus]);
+
   // Open edit modal
   const handleEdit = (id) => {
-    setSelectedBranchId(id);
+    setSelectedCategoryId(id);
     setShowEditModal(true);
   };
+
   // Close edit modal
   const handleCloseModal = () => {
     setShowEditModal(false);
-    setSelectedBranchId(null);
+    setSelectedCategoryId(null);
   };
 
-  // Delete branch
+  // Delete category
   const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this branch?')) {
+    if (
+      window.confirm("Are you sure you want to delete this category?")
+    ) {
       dispatch(deleteCategory(id));
     }
   };
 
-  if (getStatus === 'loading') {
+  if (getStatus === "loading") {
     return <p>Loading Categories...</p>;
   }
 
-  if (getStatus === 'failed') {
-    return <p>Error: {error}</p>;
+  if (getStatus === "failed") {
+    return (
+      <p>
+        Error: {typeof error === "string" ? error : error?.message}
+      </p>
+    );
   }
 
   return (
@@ -60,7 +74,7 @@ const CategoryTable = () => {
         </div>
 
         <span className="table-count">
-          {categories.length} Categorie(s)
+          {categories.length} Categories
         </span>
       </div>
 
@@ -87,25 +101,31 @@ const CategoryTable = () => {
                       <div className="user-avatar">
                         {category.name?.charAt(0).toUpperCase()}
                       </div>
+
                       <span>{category.name}</span>
                     </div>
                   </td>
 
-                  <td>{category.description}</td>
+                  <td>
+                    {category.description || "No description"}
+                  </td>
 
                   <td>
                     <button
                       type="button"
                       onClick={() => handleEdit(category.id)}
+                      title="Edit Category"
                     >
                       <Pencil className="inline-block size-5 text-orange-300" />
                     </button>
 
-                    |
+                    {" | "}
 
                     <button
                       type="button"
                       onClick={() => handleDelete(category.id)}
+                      disabled={deleteStatus === "loading"}
+                      title="Delete Category"
                     >
                       <Trash className="inline-block size-5 text-red-500" />
                     </button>
@@ -124,10 +144,10 @@ const CategoryTable = () => {
         </table>
       </div>
 
-      {/* EDIT BRANCH MODAL */}
+      {/* EDIT CATEGORY MODAL */}
       {showEditModal && (
-        <EditBranchForm
-          id={selectedBranchId}
+        <EditCategoryForm
+          id={selectedCategoryId}
           onClose={handleCloseModal}
         />
       )}

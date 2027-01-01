@@ -20,56 +20,108 @@ const ProductTable = () => {
     deleteProdStatus,
     error,
   } = useSelector((state) => state.products);
-  console.log(products)
 
-  // Modal states
   const [showEditModal, setShowEditModal] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Fetch products
+  // ==========================================
+  // FETCH PRODUCTS
+  // ==========================================
+
   useEffect(() => {
     if (getProdStatus === "idle") {
       dispatch(fetchProducts());
     }
   }, [dispatch, getProdStatus]);
 
-  // Open edit modal
-  const handleEdit = (id) => {
-    setSelectedProductId(id);
+  // ==========================================
+  // OPEN EDIT MODAL
+  // ==========================================
+
+  const handleEdit = (product) => {
+    console.log("Selected product:", product);
+
+    if (!product?.id) {
+      console.error("Product ID is missing:", product);
+      return;
+    }
+
+    setSelectedProduct(product);
     setShowEditModal(true);
   };
 
-  // Close edit modal
+  // ==========================================
+  // CLOSE EDIT MODAL
+  // ==========================================
+
   const handleCloseModal = () => {
     setShowEditModal(false);
-    setSelectedProductId(null);
+    setSelectedProduct(null);
   };
 
-  // Delete product
-  const handleDelete = (id) => {
+  // ==========================================
+  // DELETE PRODUCT
+  // ==========================================
+
+  const handleDelete = async (id) => {
     if (
-      window.confirm(
+      !window.confirm(
         "Are you sure you want to delete this product?"
       )
     ) {
-      dispatch(deleteProduct(id));
+      return;
+    }
+
+    try {
+      await dispatch(deleteProduct(id)).unwrap();
+
+      dispatch(fetchProducts());
+
+    } catch (err) {
+      console.error("DELETE PRODUCT ERROR:", err);
+      alert(
+        typeof err === "string"
+          ? err
+          : "Failed to delete product."
+      );
     }
   };
 
-  // Loading state
+  // ==========================================
+  // LOADING
+  // ==========================================
+
   if (getProdStatus === "loading") {
     return <p>Loading Products...</p>;
   }
 
-  // Error state
+  // ==========================================
+  // ERROR
+  // ==========================================
+
   if (getProdStatus === "failed") {
-    return <p>Error: {typeof error === "string" ? error : error?.message}</p>;
+    return (
+      <div>
+        <p>
+          Error: {typeof error === "string"
+            ? error
+            : error?.message || "Unable to load products."}
+        </p>
+
+        <button onClick={() => dispatch(fetchProducts())}>
+          Retry
+        </button>
+      </div>
+    );
   }
+
+  // ==========================================
+  // RENDER
+  // ==========================================
 
   return (
     <div className="responsive-table-container">
 
-      {/* TABLE HEADER */}
       <div className="table-heading">
         <div>
           <h2>Product Management</h2>
@@ -81,7 +133,6 @@ const ProductTable = () => {
         </span>
       </div>
 
-      {/* PRODUCT TABLE */}
       <div className="responsive-table-wrapper">
 
         <table className="responsive-table">
@@ -107,40 +158,43 @@ const ProductTable = () => {
 
                   <td>{index + 1}</td>
 
-                  {/* PRODUCT NAME */}
                   <td>
                     <div className="table-user">
+
                       <div className="user-avatar">
                         {product.name?.charAt(0).toUpperCase()}
                       </div>
 
                       <span>{product.name}</span>
+
                     </div>
                   </td>
 
-                  {/* CATEGORY */}
                   <td>
-                    {product.categoryName || product.category_name || product.categoryId}
+                    {product.categoryName ||
+                      product.category_name ||
+                      product.categoryId}
                   </td>
 
-                  {/* DESCRIPTION */}
                   <td>
                     {product.description || "No description"}
                   </td>
 
-                  {/* PRICE */}
                   <td>
-                    ₦{Number(product.price || 0).toLocaleString("en-NG", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    ₦{Number(product.price || 0).toLocaleString(
+                      "en-NG",
+                      {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      }
+                    )}
                   </td>
 
-                  {/* ACTIONS */}
                   <td>
+
                     <button
                       type="button"
-                      onClick={() => handleEdit(product.id)}
+                      onClick={() => handleEdit(product)}
                       title="Edit Product"
                     >
                       <Pencil className="inline-block size-5 text-orange-300" />
@@ -156,6 +210,7 @@ const ProductTable = () => {
                     >
                       <Trash className="inline-block size-5 text-red-500" />
                     </button>
+
                   </td>
 
                 </tr>
@@ -179,9 +234,11 @@ const ProductTable = () => {
       </div>
 
       {/* EDIT PRODUCT MODAL */}
-      {showEditModal && (
+
+      {showEditModal && selectedProduct && (
         <EditProductForm
-          id={selectedProductId}
+          product={selectedProduct}
+          id={selectedProduct.id}
           onClose={handleCloseModal}
         />
       )}

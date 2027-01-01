@@ -1,5 +1,6 @@
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { jwtDecode } from "jwt-decode";
 import * as inventoryAPI from "./branchInventoryAPI";
 
 // ==========================================
@@ -15,11 +16,33 @@ const getAuthToken = () => {
     token === "undefined"
   ) {
     throw new Error(
-      "Your session has expired. Please log in again."
+      "Authentication required. Please log in again."
     );
   }
 
-  return token;
+  try {
+    const decoded = jwtDecode(token);
+
+    if (
+      decoded.exp &&
+      decoded.exp * 1000 <= Date.now()
+    ) {
+      throw new Error(
+        "Your session has expired. Please log in again."
+      );
+    }
+
+    return token;
+
+  } catch (error) {
+    if (error.message.includes("session has expired")) {
+      throw error;
+    }
+
+    throw new Error(
+      "Invalid authentication token. Please log in again."
+    );
+  }
 };
 
 // ==========================================
@@ -54,6 +77,12 @@ export const fetchInventory = createAsyncThunk(
       return response.data.data;
 
     } catch (err) {
+      console.error("FETCH INVENTORY ERROR:", {
+        status: err.response?.status,
+        response: err.response?.data,
+        message: err.message,
+      });
+
       return thunkAPI.rejectWithValue(
         getErrorMessage(err)
       );
@@ -261,14 +290,11 @@ export const updateProductAndStock = createAsyncThunk(
       };
 
     } catch (err) {
-      console.error(
-        "UPDATE PRODUCT AND STOCK ERROR:",
-        {
-          status: err.response?.status,
-          response: err.response?.data,
-          message: err.message,
-        }
-      );
+      console.error("UPDATE PRODUCT AND STOCK ERROR:", {
+        status: err.response?.status,
+        response: err.response?.data,
+        message: err.message,
+      });
 
       return thunkAPI.rejectWithValue(
         getErrorMessage(err)
@@ -312,6 +338,7 @@ const branchInventorySlice = createSlice({
     builder
 
       // FETCH ALL INVENTORY
+
       .addCase(fetchInventory.pending, (state) => {
         state.getInventoryStatus = "loading";
         state.error = null;
@@ -328,6 +355,7 @@ const branchInventorySlice = createSlice({
       })
 
       // FETCH BY ID
+
       .addCase(fetchInventoryById.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -344,6 +372,7 @@ const branchInventorySlice = createSlice({
       })
 
       // FETCH BY BRANCH
+
       .addCase(fetchInventoryByBranch.pending, (state) => {
         state.getInventoryStatus = "loading";
         state.error = null;
@@ -360,6 +389,7 @@ const branchInventorySlice = createSlice({
       })
 
       // FETCH BY PRODUCT
+
       .addCase(fetchInventoryByProduct.fulfilled, (state, action) => {
         state.inventory = action.payload || [];
       })
@@ -369,6 +399,7 @@ const branchInventorySlice = createSlice({
       })
 
       // FETCH LOW STOCK
+
       .addCase(fetchLowStock.fulfilled, (state, action) => {
         state.lowStock = action.payload || [];
       })
@@ -378,6 +409,7 @@ const branchInventorySlice = createSlice({
       })
 
       // CREATE INVENTORY
+
       .addCase(createInventory.pending, (state) => {
         state.createInventoryStatus = "loading";
         state.error = null;
@@ -393,6 +425,7 @@ const branchInventorySlice = createSlice({
       })
 
       // ADD STOCK
+
       .addCase(addStock.pending, (state) => {
         state.addStockStatus = "loading";
         state.error = null;
@@ -408,6 +441,7 @@ const branchInventorySlice = createSlice({
       })
 
       // UPDATE PRODUCT AND STOCK
+
       .addCase(updateProductAndStock.pending, (state) => {
         state.updateStockStatus = "loading";
         state.error = null;
