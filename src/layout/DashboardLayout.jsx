@@ -15,11 +15,12 @@ import Navbar from "../components/Navbar";
 
 const pageTitles = {
   dashboard: "Dashboard",
-  users: "Users",
   inventory: "Inventory",
   orders: "Orders",
   branches: "Branches",
   categories: "Categories",
+  users: "Users",
+  customers: "Customers",
   bookedItems: "BookedItems",
   settings: "Settings"
 };

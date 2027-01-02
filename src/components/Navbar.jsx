@@ -39,6 +39,12 @@ const navigation = {
     // { title: "Completed", path: "/categories/completed" }
   ],
 
+  customers: [
+    { title: "All Customers", path: "/customers/all" },
+    { title: "Create New", path: "/customers/pending" },
+    // { title: "Completed", path: "/categories/completed" }
+  ],
+
   products: [
     { title: "All Products", path: "/products/all" },
     { title: "Create New", path: "/products/pending" },

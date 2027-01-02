@@ -13,17 +13,20 @@ import {
   Warehouse,
   ShoppingBasket,
   Store ,
-  Package
+  Package,
+  UserPlus 
 } from "lucide-react";
 
 const menuItems = [
   { title: "Dashboard", path: "/dashboard/overview", icon: LayoutDashboard },
-  { title: "Users", path: "/users/all", icon: Users },
+ 
   { title: "Inventory", path: "/inventories/all", icon: Warehouse },
   { title: "Orders", path: "/orders/all", icon: ShoppingBag },
   { title: "Branches", path: "/branches/all", icon: GitBranch },
   { title: "Categories", path: "/categories/all", icon: ChartColumn },
   { title: "Products", path: "/products/all", icon: Package  },
+   { title: "Users", path: "/users/all", icon: Users },
+   { title: "Customers", path: "/customers/all", icon: UserPlus  },
   { title: "BookedItems", path: "/bookedItems/all", icon: ShoppingBasket },
   { title: "Settings", path: "/settings/general", icon: Settings }
 ];
