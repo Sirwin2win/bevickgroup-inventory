@@ -5,6 +5,7 @@
    import categoryReducer from '../features/category/categorySlice';
    import branchInventoryReducer from '../features/branchInventory/branchInventorySlice';
    import customerReducer from "../features/customer/customerSlice";
+   import bookingReducer from "../features/booking/bookingSlice";
 
 
 
@@ -28,6 +29,7 @@
         inventory: branchInventoryReducer,
          categories:categoryReducer,
          customers: customerReducer,
+         bookings: bookingReducer,
         }
     });
 

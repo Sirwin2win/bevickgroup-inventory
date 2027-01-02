@@ -52,9 +52,9 @@ const navigation = {
   ],
 
   bookedItems: [
-    { title: "All BookedItems", path: "/bookedItems/all" },
-    { title: "Pending", path: "/bookedItems/pending" },
-    { title: "Completed", path: "/bookedItems/completed" }
+    { title: "All BookedItems", path: "/bookings/all" },
+    { title: "Pending", path: "/bookings/pending" },
+    { title: "Completed", path: "/bookings/completed" }
   ],
 
   settings: [

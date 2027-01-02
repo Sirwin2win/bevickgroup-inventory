@@ -27,7 +27,7 @@ const menuItems = [
   { title: "Products", path: "/products/all", icon: Package  },
    { title: "Users", path: "/users/all", icon: Users },
    { title: "Customers", path: "/customers/all", icon: UserPlus  },
-  { title: "BookedItems", path: "/bookedItems/all", icon: ShoppingBasket },
+  { title: "BookedItems", path: "/bookings/all", icon: ShoppingBasket },
   { title: "Settings", path: "/settings/general", icon: Settings }
 ];
 
